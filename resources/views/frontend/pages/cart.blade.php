@@ -2,20 +2,7 @@
 @section('title','Cart Page')
 @section('main-content')
 	<!-- Breadcrumbs -->
-	<div class="breadcrumbs">
-		<div class="container">
-			<div class="row">
-				<div class="col-12">
-					<div class="bread-inner">
-						<ul class="bread-list">
-							<li><a href="{{('home')}}">Home<i class="ti-arrow-right"></i></a></li>
-							<li class="active"><a href="">Cart</a></li>
-						</ul>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
+    <x-breadcrumbs title="Cart" />
 	<!-- End Breadcrumbs -->
 
 	<!-- Shopping Cart -->
@@ -27,11 +14,11 @@
 					<table class="table shopping-summery">
 						<thead>
 							<tr class="main-hading">
-								<th>PRODUCT</th>
-								<th>NAME</th>
-								<th class="text-center">UNIT PRICE</th>
-								<th class="text-center">QUANTITY</th>
-								<th class="text-center">TOTAL</th>
+								<th>{{strtoupper(__('Product'))}}</th>
+								<th>{{strtoupper(__('Name'))}}</th>
+								<th class="text-center">{{strtoupper(__('Price'))}}</th>
+								<th class="text-center">{{strtoupper(__('Quantity'))}}</th>
+								<th class="text-center">{{strtoupper(__('Total'))}}</th>
 								<th class="text-center"><i class="ti-trash remove-icon"></i></th>
 							</tr>
 						</thead>
@@ -46,7 +33,7 @@
 											@endphp
 											<td class="image" data-title="No"><img src="{{$photo[0]}}" alt="{{$photo[0]}}"></td>
 											<td class="product-des" data-title="Description">
-												<p class="product-name"><a href="{{route('product-detail',$cart->product['slug'])}}" target="_blank">{{$cart->product['title']}}</a></p>
+												<p class="product-name"><a href="{{route('products.details',$cart->product['slug'])}}" target="_blank">{{$cart->product['title']}}</a></p>
 												<p class="product-des">{!!($cart['summary']) !!}</p>
 											</td>
 											<td class="price" data-title="Price"><span>${{number_format($cart['price'],2)}}</span></td>
@@ -79,13 +66,14 @@
 										<td></td>
 										<td></td>
 										<td class="float-right">
-											<button class="btn float-right" type="submit">Update</button>
+											<button class="btn float-right" type="submit">{{__('Update')}}</button>
 										</td>
 									</track>
 								@else
 										<tr>
 											<td class="text-center">
-												There are no any carts available. <a href="{{route('product-grids')}}" style="color:blue;">Continue shopping</a>
+												{{__('There are no any carts available.')}}
+                                                <a href="{{route('products')}}" style="color:blue;">{{__('Continue shopping')}}</a>
 
 											</td>
 										</tr>
@@ -104,13 +92,13 @@
 						<div class="row">
 							<div class="col-lg-8 col-md-5 col-12">
 								<div class="left">
-									<div class="coupon">
-									<form action="{{route('coupon-store')}}" method="POST">
-											@csrf
-											<input name="code" placeholder="Enter Your Coupon">
-											<button class="btn">Apply</button>
-										</form>
-									</div>
+{{--									<div class="coupon">--}}
+{{--									<form action="{{route('coupon-store')}}" method="POST">--}}
+{{--											@csrf--}}
+{{--											<input name="code" placeholder="{{__('Enter Your Coupon')}}">--}}
+{{--											<button class="btn">{{__('Apply')}}</button>--}}
+{{--										</form>--}}
+{{--									</div>--}}
 									{{-- <div class="checkbox">`
 										@php
 											$shipping=DB::table('shippings')->where('status','active')->limit(1)->get();
@@ -122,11 +110,11 @@
 							<div class="col-lg-4 col-md-7 col-12">
 								<div class="right">
 									<ul>
-										<li class="order_subtotal" data-price="{{Helper::totalCartPrice()}}">Cart Subtotal<span>${{number_format(Helper::totalCartPrice(),2)}}</span></li>
+{{--										<li class="order_subtotal" data-price="{{Helper::totalCartPrice()}}">{{__('Cart Subtotal')}}<span>${{number_format(Helper::totalCartPrice(),2)}}</span></li>--}}
 
-										@if(session()->has('coupon'))
-										<li class="coupon_price" data-price="{{Session::get('coupon')['value']}}">You Save<span>${{number_format(Session::get('coupon')['value'],2)}}</span></li>
-										@endif
+{{--										@if(session()->has('coupon'))--}}
+{{--										<li class="coupon_price" data-price="{{Session::get('coupon')['value']}}">{{__('You Save')}}<span>${{number_format(Session::get('coupon')['value'],2)}}</span></li>--}}
+{{--										@endif--}}
 										@php
 											$total_amount=Helper::totalCartPrice();
 											if(session()->has('coupon')){
@@ -134,14 +122,14 @@
 											}
 										@endphp
 										@if(session()->has('coupon'))
-											<li class="last" id="order_total_price">You Pay<span>${{number_format($total_amount,2)}}</span></li>
+											<li class="last" id="order_total_price">{{__('Total')}}<span>${{number_format($total_amount,2)}}</span></li>
 										@else
-											<li class="last" id="order_total_price">You Pay<span>${{number_format($total_amount,2)}}</span></li>
+											<li class="last" id="order_total_price">{{__('Total')}}<span>${{number_format($total_amount,2)}}</span></li>
 										@endif
 									</ul>
 									<div class="button5">
-										<a href="{{route('checkout')}}" class="btn">Checkout</a>
-										<a href="{{route('product-grids')}}" class="btn">Continue shopping</a>
+										<a href="{{route('checkout')}}" class="btn">{{__('Checkout')}}</a>
+										<a href="{{route('products')}}" class="btn">{{__('Continue shopping')}}</a>
 									</div>
 								</div>
 							</div>
@@ -162,7 +150,7 @@
 					<!-- Start Single Service -->
 					<div class="single-service">
 						<i class="ti-rocket"></i>
-						<h4>Free shiping</h4>
+						<h4>{{__('Free shipping')}}</h4>
 						<p>Orders over $100</p>
 					</div>
 					<!-- End Single Service -->
@@ -200,7 +188,7 @@
 	<!-- End Shop Newsletter -->
 
 	<!-- Start Shop Newsletter  -->
-	@include('frontend.layouts.newsletter')
+	@include('frontend.includes.newsletter')
 	<!-- End Shop Newsletter -->
 
 @endsection

@@ -1,0 +1,9 @@
+{
+    "name":"Name",
+    "email": "Email",
+    "choose": "Choose",
+    "Enter :Name": "Enter :Name",
+    "Welcome to our website, :Name": "Добро пожаловать на наш сайт, :Name",
+    "Based on :count Comments": "[0,1] Based on :count Comment| [2,] Based on :count Comments"
+
+}

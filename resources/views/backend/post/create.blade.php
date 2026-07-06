@@ -3,101 +3,43 @@
 @section('main-content')
 
 <div class="card">
-    <h5 class="card-header">Add Post</h5>
+    <h5 class="card-header">{{__((isset($post)?'Edit':'Add').' Post')}}</h5>
     <div class="card-body">
-      <form method="post" action="{{route('post.store')}}">
-        {{csrf_field()}}
-        <div class="form-group">
-          <label for="inputTitle" class="col-form-label">Title <span class="text-danger">*</span></label>
-          <input id="inputTitle" type="text" name="title" placeholder="Enter title"  value="{{old('title')}}" class="form-control">
-          @error('title')
-          <span class="text-danger">{{$message}}</span>
-          @enderror
-        </div>
+        <x-form :route="isset($post)?route('post.update',$post):route('post.store')" :method="isset($post)?'PATCH':null">
+            <x-form.input name="title" label="Title"  value="{{$post->title??null}}" req/>
+            <x-form.textarea name="quote" lable="Quote" value="{{$post->quote??null}}"/>
+            <x-form.textarea name="summary" lable="Summary" value="{{$post->summary??null}}" req/>
+            <x-form.textarea name="description" lable="Description" value="{{$post->description??null}}"/>
 
-        <div class="form-group">
-          <label for="quote" class="col-form-label">Quote</label>
-          <textarea class="form-control" id="quote" name="quote">{{old('quote')}}</textarea>
-          @error('quote')
-          <span class="text-danger">{{$message}}</span>
-          @enderror
-        </div>
+            <x-form.select name="post_cat_id" label="Categories" :options="$categories"
+                           nullOption="--Select any category--" selected="{{$post->post_cat_id??null}}" />
 
-        <div class="form-group">
-          <label for="summary" class="col-form-label">Summary <span class="text-danger">*</span></label>
-          <textarea class="form-control" id="summary" name="summary">{{old('summary')}}</textarea>
-          @error('summary')
-          <span class="text-danger">{{$message}}</span>
-          @enderror
-        </div>
+            <x-form.select name="tags" multiple class="selectpicker" :options="$tags" valueOption="title" :selected="$post->tags??[]"
+                           firstOption="--Select any tag--"
+            />
 
-        <div class="form-group">
-          <label for="description" class="col-form-label">Description</label>
-          <textarea class="form-control" id="description" name="description">{{old('description')}}</textarea>
-          @error('description')
-          <span class="text-danger">{{$message}}</span>
-          @enderror
-        </div>
+{{--        <div class="form-group">--}}
+{{--          <label for="tags">Tag</label>--}}
+{{--          <select name="tags[]" multiple  data-live-search="true" class="form-control selectpicker">--}}
+{{--              <option value="">--Select any tag--</option>--}}
+{{--              @foreach($tags as $key=>$data)--}}
+{{--                  <option value='{{$data->title}}' @selected(in_array($data->title,old('tags',$post->tags??[])) )>{{$data->title}}</option>--}}
+{{--              @endforeach--}}
+{{--          </select>--}}
+{{--        </div>--}}
 
-        <div class="form-group">
-          <label for="post_cat_id">Category <span class="text-danger">*</span></label>
-          <select name="post_cat_id" class="form-control">
-              <option value="">--Select any category--</option>
-              @foreach($categories as $key=>$data)
-                  <option value='{{$data->id}}'>{{$data->title}}</option>
-              @endforeach
-          </select>
-        </div>
+            <x-form.select name="added_by" label="Author" :options="$users" labelOption="name"
+                            selected="{{$post->added_by??null}}" />
+            <x-form.image name="photo" value="{{$post->photo??null}}" req/>
+            <x-form.select name="status" :options="['active','inactive']" selected="{{$post->status??0}}" trans />
 
-        <div class="form-group">
-          <label for="tags">Tag</label>
-          <select name="tags[]" multiple  data-live-search="true" class="form-control selectpicker">
-              <option value="">--Select any tag--</option>
-              @foreach($tags as $key=>$data)
-                  <option value='{{$data->title}}'>{{$data->title}}</option>
-              @endforeach
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="added_by">Author</label>
-          <select name="added_by" class="form-control">
-              <option value="">--Select any one--</option>
-              @foreach($users as $key=>$data)
-                <option value='{{$data->id}}' {{($key==0) ? 'selected' : ''}}>{{$data->name}}</option>
-            @endforeach
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="inputPhoto" class="col-form-label">Photo <span class="text-danger">*</span></label>
-          <div class="input-group">
-              <span class="input-group-btn">
-                  <a id="lfm" data-input="thumbnail" data-preview="holder" class="btn btn-primary">
-                  <i class="fa fa-picture-o"></i> Choose
-                  </a>
-              </span>
-          <input id="thumbnail" class="form-control" type="text" name="photo" value="{{old('photo')}}">
-        </div>
-        <div id="holder" style="margin-top:15px;max-height:100px;"></div>
-          @error('photo')
-          <span class="text-danger">{{$message}}</span>
-          @enderror
-        </div>
-        
-        <div class="form-group">
-          <label for="status" class="col-form-label">Status <span class="text-danger">*</span></label>
-          <select name="status" class="form-control">
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-          </select>
-          @error('status')
-          <span class="text-danger">{{$message}}</span>
-          @enderror
-        </div>
-        <div class="form-group mb-3">
-          <button type="reset" class="btn btn-warning">Reset</button>
-           <button class="btn btn-success" type="submit">Submit</button>
-        </div>
-      </form>
+            @isset($post)
+                <x-slot:actions>
+                     <button class="btn btn-success" type="submit">{{__('Update')}}</button>
+                </x-slot:actions>
+            @endisset
+
+        </x-form>
     </div>
 </div>
 
@@ -113,7 +55,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.13.1/js/bootstrap-select.min.js"></script>
 
 <script>
-    $('#lfm').filemanager('image');
+    $('#photo').filemanager('image');
 
     $(document).ready(function() {
       $('#summary').summernote({

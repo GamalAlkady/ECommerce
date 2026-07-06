@@ -9,41 +9,37 @@
          </div>
      </div>
     <div class="card-header py-3">
-      <h6 class="m-0 font-weight-bold text-primary float-left">Review Lists</h6>
+      <h6 class="m-0 font-weight-bold text-primary float-left">{{__('Reviews List')}}</h6>
     </div>
     <div class="card-body">
       <div class="table-responsive">
-        @if(count($reviews)>0)
-        <table class="table table-bordered" id="order-dataTable" width="100%" cellspacing="0">
+        <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
           <thead>
             <tr>
-              <th>S.N.</th>
-              <th>Review By</th>
-              <th>Product Title</th>
-              <th>Review</th>
-              <th>Rate</th>
-              <th>Date</th>
-              <th>Status</th>
-              <th>Action</th>
+              <th>{{__('S.N')}}</th>
+              <th>{{__('Product Title')}}</th>
+              <th>{{__('Review')}}</th>
+              <th>{{__('Rate')}}</th>
+              <th>{{__('Date')}}</th>
+              <th>{{__('Status')}}</th>
+              <th>{{__('Action')}}</th>
             </tr>
           </thead>
           <tfoot>
             <tr>
-              <th>S.N.</th>
-              <th>Review By</th>
-              <th>Product Title</th>
-              <th>Review</th>
-              <th>Rate</th>
-              <th>Date</th>
-              <th>Status</th>
-              <th>Action</th>
+              <th>{{__('S.N')}}</th>
+              <th>{{__('Product Title')}}</th>
+              <th>{{__('Review')}}</th>
+              <th>{{__('Rate')}}</th>
+              <th>{{__('Date')}}</th>
+              <th>{{__('Status')}}</th>
+              <th>{{__('Action')}}</th>
               </tr>
           </tfoot>
           <tbody>
             @foreach($reviews as $review)
                 <tr>
                     <td>{{$review->id}}</td>
-                    <td>{{$review->user_info['name']}}</td>
                     <td>{{$review->product->title}}</td>
                     <td>{{$review->review}}</td>
                     <td>
@@ -57,7 +53,8 @@
                         @endfor
                      </ul>
                     </td>
-                    <td>{{$review->created_at->format('M d D, Y g: i a')}}</td>
+                    <td>{{$review->created_at}}</td>
+{{--                    <td>{{$review->created_at->format('M d D, Y g: i a')}}</td>--}}
                     <td>
                         @if($review->status=='active')
                           <span class="badge badge-success">{{$review->status}}</span>
@@ -65,12 +62,12 @@
                           <span class="badge badge-warning">{{$review->status}}</span>
                         @endif
                     </td>
-                    <td>
-                        <a href="{{route('user.productreview.edit',$review->id)}}" class="btn btn-primary btn-sm float-left mr-1" style="height:30px; width:30px;border-radius:50%" data-toggle="tooltip" title="edit" data-placement="bottom"><i class="fas fa-edit"></i></a>
-                        <form method="POST" action="{{route('user.productreview.delete',[$review->id])}}">
+                    <td class="d-flex">
+                        <a href="{{route('user.productreview.edit',$review->id)}}" class="btn btn-primary btn-sm w-50 float-left mr-1"  data-toggle="tooltip" title="edit" data-placement="bottom"><i class="fas fa-edit"></i></a>
+                        <form method="POST" action="{{route('user.productreview.delete',[$review->id])}}" class="w-50">
                           @csrf
                           @method('delete')
-                              <button class="btn btn-danger btn-sm dltBtn" data-id={{$review->id}} style="height:30px; width:30px;border-radius:50%" data-toggle="tooltip" data-placement="bottom" title="Delete"><i class="fas fa-trash-alt"></i></button>
+                              <button class="btn btn-danger btn-sm dltBtn w-100" data-id={{$review->id}}  data-toggle="tooltip" data-placement="bottom" title="Delete"><i class="fas fa-trash-alt"></i></button>
                         </form>
                     </td>
                 </tr>
@@ -78,9 +75,9 @@
           </tbody>
         </table>
         <span style="float:right">{{$reviews->links()}}</span>
-        @else
-          <h6 class="text-center">No reviews found!!!</h6>
-        @endif
+{{--        @else--}}
+{{--          <h6 class="text-center">No reviews found!!!</h6>--}}
+{{--        @endif--}}
       </div>
     </div>
 </div>
@@ -107,14 +104,7 @@
   <script src="{{asset('backend/js/demo/datatables-demo.js')}}"></script>
   <script>
 
-      $('#order-dataTable').DataTable( {
-            "columnDefs":[
-                {
-                    "orderable":false,
-                    "targets":[5,6]
-                }
-            ]
-        } );
+      Utils.dataTable('dataTable',[3,5,6]);
 
         // Sweet alert
 

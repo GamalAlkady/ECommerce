@@ -2,11 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\BannerRequest;
+use App\Repositories\Banner\IBannerRepository;
 use App\Models\Banner;
-use Illuminate\Support\Str;
 class BannerController extends Controller
 {
+
+    private IBannerRepository $repo;
+
+    public function __construct(IBannerRepository $repo)
+    {
+        $this->repo = $repo;
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -14,7 +22,8 @@ class BannerController extends Controller
      */
     public function index()
     {
-        $banner=Banner::orderBy('id','DESC')->paginate(10);
+//        $banner=Banner::orderBy('id','DESC')->paginate(10);
+        $banner=$this->repo->withoutScopes('active')->paginate();
         return view('backend.banner.index')->with('banners',$banner);
     }
 
@@ -31,32 +40,19 @@ class BannerController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @param BannerRequest $request
+     * @return \Illuminate\Http\RedirectResponse
+     * @throws \Exception
      */
-    public function store(Request $request)
+    public function store(BannerRequest $request)
     {
-        // return $request->all();
-        $this->validate($request,[
-            'title'=>'string|required|max:50',
-            'description'=>'string|nullable',
-            'photo'=>'string|required',
-            'status'=>'required|in:active,inactive',
-        ]);
-        $data=$request->all();
-        $slug=Str::slug($request->title);
-        $count=Banner::where('slug',$slug)->count();
-        if($count>0){
-            $slug=$slug.'-'.date('ymdis').'-'.rand(0,999);
-        }
-        $data['slug']=$slug;
-        // return $slug;
-        $status=Banner::create($data);
+        $data=$request->validated();
+        $status = $this->repo->create($data);
         if($status){
-            request()->session()->flash('success','Banner successfully added');
+            request()->session()->flash('success','Successfully added');
         }
         else{
-            request()->session()->flash('error','Error occurred while adding banner');
+            request()->session()->flash('error','Error occurred, Please try again ');
         }
         return redirect()->route('banner.index');
     }
@@ -75,45 +71,31 @@ class BannerController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  int  $id
+     * @param Banner $banner
      * @return \Illuminate\Http\Response
      */
-    public function edit($id)
+    public function edit(Banner $banner)
     {
-        $banner=Banner::findOrFail($id);
-        return view('backend.banner.edit')->with('banner',$banner);
+//        $banner=Banner::findOrFail($id);
+        return view('backend.banner.create')->with('banner',$banner);
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @param BannerRequest $request
+     * @param Banner $banner
+     * @return \Illuminate\Http\RedirectResponse
      */
-    public function update(Request $request, $id)
+    public function update(BannerRequest $request, Banner $banner): \Illuminate\Http\RedirectResponse
     {
-        $banner=Banner::findOrFail($id);
-        $this->validate($request,[
-            'title'=>'string|required|max:50',
-            'description'=>'string|nullable',
-            'photo'=>'string|required',
-            'status'=>'required|in:active,inactive',
-        ]);
-        $data=$request->all();
-        // $slug=Str::slug($request->title);
-        // $count=Banner::where('slug',$slug)->count();
-        // if($count>0){
-        //     $slug=$slug.'-'.date('ymdis').'-'.rand(0,999);
-        // }
-        // $data['slug']=$slug;
-        // return $slug;
-        $status=$banner->fill($data)->save();
-        if($status){
-            request()->session()->flash('success','Banner successfully updated');
-        }
-        else{
-            request()->session()->flash('error','Error occurred while updating banner');
+        $data = $request->validated();
+        try {
+            $response = $this->repo->save($banner,$data);
+            request()->session()->flash($response['status'], $response['msg']);
+
+        }catch (\Throwable $th){
+            request()->session()->flash('error','Error occurred, Please try again');
         }
         return redirect()->route('banner.index');
     }
@@ -121,18 +103,17 @@ class BannerController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @param Banner $banner
+     * @return \Illuminate\Http\RedirectResponse
      */
-    public function destroy($id)
+    public function destroy(Banner $banner)
     {
-        $banner=Banner::findOrFail($id);
-        $status=$banner->delete();
+        $status = $banner->delete();
         if($status){
-            request()->session()->flash('success','Banner successfully deleted');
+            request()->session()->flash('success','Successfully deleted');
         }
         else{
-            request()->session()->flash('error','Error occurred while deleting banner');
+            request()->session()->flash('error','Error occurred, Please try again');
         }
         return redirect()->route('banner.index');
     }

@@ -2,7 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\PostRequest;
+use App\Repositories\Post\IPostRepository;
+use App\Repositories\Post\PostRepository;
+use App\Repositories\PostCategory\IPostCategoryRepository;
+use App\Repositories\PostCategory\PostCategoryRepository;
+use App\Repositories\PostTag\IPostTagRepository;
+use App\Repositories\PostTag\PostTagRepository;
+use App\Repositories\User\IUserRepository;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use App\Models\Post;
 use App\Models\PostCategory;
@@ -11,6 +20,25 @@ use App\User;
 
 class PostController extends Controller
 {
+
+    private IPostRepository $postRepo;
+    private IPostCategoryRepository $postCategoryRepo;
+    private IPostTagRepository $postTagRepo;
+    private IUserRepository $userRepo;
+
+    public function __construct(
+        PostRepository $postRepo,
+        PostCategoryRepository $postCategoryRepo,
+        PostTagRepository $postTagRepo,
+        IUserRepository $userRepo
+    )
+    {
+        $this->postRepo = $postRepo;
+        $this->postCategoryRepo = $postCategoryRepo;
+        $this->postTagRepo = $postTagRepo;
+        $this->userRepo = $userRepo;
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -18,8 +46,9 @@ class PostController extends Controller
      */
     public function index()
     {
-        $posts=Post::getAllPost();
-        // return $posts;
+//        $posts=Post::getAllPost();
+        $posts=$this->postRepo->paginate();
+//        return $posts->first()->author_info;
         return view('backend.post.index')->with('posts',$posts);
     }
 
@@ -30,9 +59,9 @@ class PostController extends Controller
      */
     public function create()
     {
-        $categories=PostCategory::get();
-        $tags=PostTag::get();
-        $users=User::get();
+        $categories=$this->postCategoryRepo->get();
+        $tags=$this->postTagRepo->get();
+        $users=$this->userRepo->get();
         return view('backend.post.create')->with('users',$users)->with('categories',$categories)->with('tags',$tags);
     }
 
@@ -42,40 +71,10 @@ class PostController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(PostRequest $request)
     {
-        // return $request->all();
-        $this->validate($request,[
-            'title'=>'string|required',
-            'quote'=>'string|nullable',
-            'summary'=>'string|required',
-            'description'=>'string|nullable',
-            'photo'=>'string|nullable',
-            'tags'=>'nullable',
-            'added_by'=>'nullable',
-            'post_cat_id'=>'required',
-            'status'=>'required|in:active,inactive'
-        ]);
-
-        $data=$request->all();
-
-        $slug=Str::slug($request->title);
-        $count=Post::where('slug',$slug)->count();
-        if($count>0){
-            $slug=$slug.'-'.date('ymdis').'-'.rand(0,999);
-        }
-        $data['slug']=$slug;
-
-        $tags=$request->input('tags');
-        if($tags){
-            $data['tags']=implode(',',$tags);
-        }
-        else{
-            $data['tags']='';
-        }
-        // return $data;
-
-        $status=Post::create($data);
+        $data=$request->validated();
+        $status=$this->postRepo->store($data);
         if($status){
             request()->session()->flash('success','Post Successfully added');
         }
@@ -99,58 +98,34 @@ class PostController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  int  $id
+     * @param Post $post
      * @return \Illuminate\Http\Response
      */
-    public function edit($id)
+    public function edit(Post $post)
     {
-        $post=Post::findOrFail($id);
-        $categories=PostCategory::get();
-        $tags=PostTag::get();
-        $users=User::get();
-        return view('backend.post.edit')->with('categories',$categories)->with('users',$users)->with('tags',$tags)->with('post',$post);
+        $categories=$this->postCategoryRepo->get();
+        $tags=$this->postTagRepo->get();
+        $users=$this->userRepo->get();
+        return view('backend.post.create')->with('categories',$categories)->with('users',$users)->with('tags',$tags)->with('post',$post);
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
+     * @param \Illuminate\Http\Request $request
+     * @param Post $post
      * @return \Illuminate\Http\Response
+     * @throws \Illuminate\Validation\ValidationException
+     * @throws \Throwable
      */
-    public function update(Request $request, $id)
+    public function update(PostRequest $request, Post $post)
     {
-        $post=Post::findOrFail($id);
-         // return $request->all();
-         $this->validate($request,[
-            'title'=>'string|required',
-            'quote'=>'string|nullable',
-            'summary'=>'string|required',
-            'description'=>'string|nullable',
-            'photo'=>'string|nullable',
-            'tags'=>'nullable',
-            'added_by'=>'nullable',
-            'post_cat_id'=>'required',
-            'status'=>'required|in:active,inactive'
-        ]);
-
-        $data=$request->all();
-        $tags=$request->input('tags');
-        // return $tags;
-        if($tags){
-            $data['tags']=implode(',',$tags);
-        }
-        else{
-            $data['tags']='';
-        }
-        // return $data;
-
-        $status=$post->fill($data)->save();
-        if($status){
-            request()->session()->flash('success','Post Successfully updated');
-        }
-        else{
-            request()->session()->flash('error','Please try again!!');
+        $data=$request->validated();
+        try {
+            $response = $this->postRepo->save($post,$data);
+            request()->session()->flash($response['status'], $response['msg']);
+        } catch (\Throwable) {
+            request()->session()->flash('error', 'Please try again!!');
         }
         return redirect()->route('post.index');
     }
@@ -164,9 +139,9 @@ class PostController extends Controller
     public function destroy($id)
     {
         $post=Post::findOrFail($id);
-       
+
         $status=$post->delete();
-        
+
         if($status){
             request()->session()->flash('success','Post successfully deleted');
         }

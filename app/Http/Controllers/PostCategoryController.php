@@ -2,11 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Repositories\PostCategory\IPostCategoryRepository;
+use App\Repositories\PostCategory\PostCategoryRepository;
 use Illuminate\Http\Request;
 use App\Models\PostCategory;
-use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+
 class PostCategoryController extends Controller
 {
+    private IPostCategoryRepository $postCategoryRepo;
+
+    public function __construct(PostCategoryRepository $postCategoryRepo)
+    {
+        $this->postCategoryRepo = $postCategoryRepo;
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -14,7 +24,7 @@ class PostCategoryController extends Controller
      */
     public function index()
     {
-        $postCategory=PostCategory::orderBy('id','DESC')->paginate(10);
+        $postCategory=$this->postCategoryRepo->withoutScopes('active')->paginate();
         return view('backend.postcategory.index')->with('postCategories',$postCategory);
     }
 
@@ -42,18 +52,13 @@ class PostCategoryController extends Controller
             'status'=>'required|in:active,inactive'
         ]);
         $data=$request->all();
-        $slug=Str::slug($request->title);
-        $count=PostCategory::where('slug',$slug)->count();
-        if($count>0){
-            $slug=$slug.'-'.date('ymdis').'-'.rand(0,999);
-        }
-        $data['slug']=$slug;
-        $status=PostCategory::create($data);
+
+        $status=$this->postCategoryRepo->create($data);
         if($status){
-            request()->session()->flash('success','Post Category Successfully added');
+            request()->session()->flash('success','Successfully added');
         }
         else{
-            request()->session()->flash('error','Please try again!!');
+            request()->session()->flash('error','Error occurred, Please try again');
         }
         return redirect()->route('post-category.index');
     }
@@ -72,37 +77,33 @@ class PostCategoryController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  int  $id
+     * @param PostCategory $postCategory
      * @return \Illuminate\Http\Response
      */
-    public function edit($id)
+    public function edit(PostCategory $postCategory)
     {
-        $postCategory=PostCategory::findOrFail($id);
-        return view('backend.postcategory.edit')->with('postCategory',$postCategory);
+        return view('backend.postcategory.create')->with('postCategory',$postCategory);
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
+     * @param \Illuminate\Http\Request $request
+     * @param PostCategory $postCategory
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, PostCategory $postCategory)
     {
-        $postCategory=PostCategory::findOrFail($id);
-         // return $request->all();
-         $this->validate($request,[
-            'title'=>'string|required',
-            'status'=>'required|in:active,inactive'
+        $data = $v = $request->validate([
+            'title'=>['string','required',Rule::unique('post_categories')->ignore($postCategory->id)],
+            'status'=>'required|in:active,inactive',
         ]);
-        $data=$request->all();
-        $status=$postCategory->fill($data)->save();
-        if($status){
-            request()->session()->flash('success','Post Category Successfully updated');
-        }
-        else{
-            request()->session()->flash('error','Please try again!!');
+
+        try {
+            $response = $this->postCategoryRepo->save($postCategory,$data);
+            request()->session()->flash($response['status'], $response['msg']);
+        }catch (\Throwable $throwable){
+            request()->session()->flash('error','Error occurred, Please try again');
         }
         return redirect()->route('post-category.index');
     }
@@ -116,14 +117,14 @@ class PostCategoryController extends Controller
     public function destroy($id)
     {
         $postCategory=PostCategory::findOrFail($id);
-       
+
         $status=$postCategory->delete();
-        
+
         if($status){
-            request()->session()->flash('success','Post Category successfully deleted');
+            request()->session()->flash('success','Successfully deleted');
         }
         else{
-            request()->session()->flash('error','Error while deleting post category');
+            request()->session()->flash('error','Error occurred, Please try again');
         }
         return redirect()->route('post-category.index');
     }

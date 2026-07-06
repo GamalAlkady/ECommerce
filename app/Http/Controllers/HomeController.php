@@ -30,7 +30,8 @@ class HomeController extends Controller
 
 
     public function index(){
-        return view('user.index');
+        $orders=auth()->user()->orders()->paginate(10);
+        return view('user.index',compact('orders'));
     }
 
     public function profile(){
@@ -55,9 +56,11 @@ class HomeController extends Controller
 
     // Order
     public function orderIndex(){
-        $orders=Order::orderBy('id','DESC')->where('user_id',auth()->user()->id)->paginate(10);
+        $orders=auth()->user()->orders()->with('shipping')->paginate(10);
+//        return $orders;
         return view('user.order.index')->with('orders',$orders);
     }
+
     public function userOrderDelete($id)
     {
         $order=Order::find($id);
@@ -85,12 +88,14 @@ class HomeController extends Controller
     public function orderShow($id)
     {
         $order=Order::find($id);
-        // return $order;
+//        return $order->carts->first()->product;
         return view('user.order.show')->with('order',$order);
     }
     // Product Review
     public function productReviewIndex(){
-        $reviews=ProductReview::getAllUserReview();
+        $reviews=auth()->user()->reviews()->with('product')->paginate(10);
+//        return ProductReview::get();
+//        $reviews=ProductReview::getAllUserReview();
         return view('user.review.index')->with('reviews',$reviews);
     }
 
@@ -220,11 +225,11 @@ class HomeController extends Controller
             'new_password' => ['required'],
             'new_confirm_password' => ['same:new_password'],
         ]);
-   
+
         User::find(auth()->user()->id)->update(['password'=> Hash::make($request->new_password)]);
-   
+
         return redirect()->route('user')->with('success','Password successfully changed');
     }
 
-    
+
 }

@@ -2,11 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Repositories\Brand\IBrandRepository;
 use Illuminate\Http\Request;
 use App\Models\Brand;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+
 class BrandController extends Controller
 {
+    private IBrandRepository $brandRepo;
+
+    public function __construct(
+        IBrandRepository $brandRepo
+    )
+    {
+        $this->brandRepo = $brandRepo;
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -14,8 +26,8 @@ class BrandController extends Controller
      */
     public function index()
     {
-        $brand=Brand::orderBy('id','DESC')->paginate();
-        return view('backend.brand.index')->with('brands',$brand);
+        $brands=$this->brandRepo->withoutScopes('active')->paginate();
+        return view('backend.brand.index')->with('brands',$brands);
     }
 
     /**
@@ -37,22 +49,16 @@ class BrandController extends Controller
     public function store(Request $request)
     {
         $this->validate($request,[
-            'title'=>'string|required',
+            'title'=>'string|required|unique:brands',
         ]);
         $data=$request->all();
-        $slug=Str::slug($request->title);
-        $count=Brand::where('slug',$slug)->count();
-        if($count>0){
-            $slug=$slug.'-'.date('ymdis').'-'.rand(0,999);
-        }
-        $data['slug']=$slug;
-        // return $data;
-        $status=Brand::create($data);
+
+        $status=$this->brandRepo->create($data);
         if($status){
-            request()->session()->flash('success','Brand successfully created');
+            request()->session()->flash('success','Successfully created');
         }
         else{
-            request()->session()->flash('error','Error, Please try again');
+            request()->session()->flash('error','Error occurred, Please try again');
         }
         return redirect()->route('brand.index');
     }
@@ -71,16 +77,12 @@ class BrandController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  int  $id
+     * @param Brand $brand
      * @return \Illuminate\Http\Response
      */
-    public function edit($id)
+    public function edit(Brand $brand)
     {
-        $brand=Brand::find($id);
-        if(!$brand){
-            request()->session()->flash('error','Brand not found');
-        }
-        return view('backend.brand.edit')->with('brand',$brand);
+        return view('backend.brand.create')->with('brand',$brand);
     }
 
 
@@ -91,20 +93,18 @@ class BrandController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, Brand $brand)
     {
-        $brand=Brand::find($id);
-        $this->validate($request,[
-            'title'=>'string|required',
+        $data = $v = $request->validate([
+            'title'=>['string','required',Rule::unique('brands')->ignore($brand->id)],
+            'status'=>'required|in:active,inactive',
         ]);
-        $data=$request->all();
-       
-        $status=$brand->fill($data)->save();
-        if($status){
-            request()->session()->flash('success','Brand successfully updated');
-        }
-        else{
-            request()->session()->flash('error','Error, Please try again');
+
+        try {
+                $response = $this->brandRepo->save($brand,$data);
+                request()->session()->flash($response['status'], $response['msg']);
+        }catch (\Throwable $throwable){
+            request()->session()->flash('error','Error occurred, Please try again');
         }
         return redirect()->route('brand.index');
     }
@@ -112,25 +112,18 @@ class BrandController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  int  $id
+     * @param Brand $brand
      * @return \Illuminate\Http\Response
      */
-    public function destroy($id)
+    public function destroy(Brand $brand)
     {
-        $brand=Brand::find($id);
-        if($brand){
             $status=$brand->delete();
             if($status){
-                request()->session()->flash('success','Brand successfully deleted');
+                request()->session()->flash('success','Successfully deleted');
             }
             else{
-                request()->session()->flash('error','Error, Please try again');
+                request()->session()->flash('error','Error occurred, Please try again');
             }
             return redirect()->route('brand.index');
-        }
-        else{
-            request()->session()->flash('error','Brand not found');
-            return redirect()->back();
-        }
     }
 }

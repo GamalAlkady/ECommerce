@@ -231,31 +231,33 @@ big {
 }
 
 .section {
-	padding: 100px 0;
+	padding: 20px 0;
 	position: relative;
+    margin-top:15px;
 }
 .section-title {
-	text-align: center;
-	margin-bottom: 50px;
-	padding: 0 215px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 10px;
 }
 .section-title h2 {
 	font-size: 30px;
-	margin-bottom: 0;
 	text-transform: capitalize;
 	position: relative;
 	color: #2c2d3f;
 	font-weight: 700;
 	margin-bottom: 10px;
 	padding-bottom: 15px;
+    width: fit-content;
 }
 .section-title h2::before {
 	position: absolute;
 	content: "";
 	height: 2px;
-	width: 50px;
+	width: 100%;
 	background: #F7941D;
-	left: 50%;
+	/*left: 50%;*/
 	bottom: 0;
 	margin-left: -25px;
 }
@@ -290,7 +292,7 @@ big {
 }
 .breadcrumbs .bread-inner {
 	z-index: 22;
-	text-align: left;
+	/*text-align: left;*/
 }
 .breadcrumbs .bread-list {
 	display: inline-block;
@@ -319,7 +321,7 @@ big {
 	color:#F7941D;
 }
 /*=============================
-	Start Demos CSS 
+	Start Demos CSS
 ===============================*/
 .demo-section{
 	width: 100%;
@@ -458,7 +460,7 @@ big {
 	color:#755ce4;
 }
 /*=============================
-	/End Demos CSS 
+	/End Demos CSS
 ===============================*/
 
 /* Preloader Animaion */
@@ -493,7 +495,7 @@ big {
 	--uiPreloaderSize: var(--cpPreloaderSize, 80px);
 	font-size: 70px;
 }
-.cp-preloader-inner::after, 
+.cp-preloader-inner::after,
 .cp-preloader-inner::before {
 	content: "";
 	width: 7.5%;
@@ -1286,10 +1288,16 @@ object {
 	border: 1px solid #eee;
 	border-radius: 0;
 }
-.quickview-content .nice-select::after {
+html[dir=ltr] .quickview-content .nice-select::after {
 	border-color: #666;
 	right: 20px;
 }
+
+html[dir=rtl] .quickview-content .nice-select::after {
+	border-color: #666;
+}
+
+
 .quickview-content .nice-select .list {
 	border-radius:0px;
 	width: 100%;
@@ -1664,7 +1672,7 @@ object {
 }
 .modal .owl-carousel .owl-controls .owl-nav .owl-prev{
 	left:0;
-	
+
 }
 .modal .owl-carousel .owl-controls .owl-nav .owl-next{
 	right:0;
@@ -1791,7 +1799,7 @@ object {
 	/* display: block; */
 }
 .default-social ul li a i {
-  
+
 }
 .default-social ul li a:hover {
   color: #F7941D;

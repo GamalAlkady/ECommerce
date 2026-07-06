@@ -1,0 +1,21 @@
+@if(session('success'))
+    <div class="alert alert-success alert-dismissable fade show">
+        <button class="close" data-dismiss="alert" aria-label="Close">×</button>
+        {{__(session('success'))}}
+    </div>
+@endif
+
+
+@if(session('error'))
+    <div class="alert alert-danger alert-dismissable fade show">
+        <button class="close" data-dismiss="alert" aria-label="Close">×</button>
+        {{__(session('error'))}}
+    </div>
+@endif
+
+@if(session('warning'))
+    <div class="alert alert-warning alert-dismissable fade show">
+        <button class="close" data-dismiss="alert" aria-label="Close">×</button>
+        {{__(session('warning'))}}
+    </div>
+@endif

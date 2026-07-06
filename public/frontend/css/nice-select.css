@@ -8,17 +8,13 @@
     clear: both;
     cursor: pointer;
     display: block;
-    float: left;
     font-family: inherit;
     font-size: 15px;
     font-weight: normal;
     height: 42px;
     line-height: 27px;
     outline: none;
-    padding-left: 18px;
-    padding-right: 30px;
     position: relative;
-    text-align: left !important;
     -webkit-transition: all 0.2s ease-in-out;
     transition: all 0.2s ease-in-out;
     -webkit-user-select: none;
@@ -29,6 +25,21 @@
     width: auto;
     margin-bottom: 16px;
 }
+
+html[dir=ltr] .nice-select{
+    float: left;
+    padding-left: 18px;
+    padding-right: 30px;
+    text-align: left !important;
+}
+
+html[dir=rtl] .nice-select{
+    float: right;
+    padding-right: 18px;
+    padding-left: 30px;
+    text-align: right !important;
+}
+
 
 .nice-select:hover {
     border-color: #3164F4;
@@ -42,14 +53,12 @@
 
 .nice-select:after {
     border-bottom: 2px solid #999;
-    border-right: 2px solid #999;
     content: '';
     display: block;
     height: 8px;
     margin-top: -4px;
     pointer-events: none;
     position: absolute;
-    right: 12px;
     top: 50%;
     -webkit-transform-origin: 66% 66%;
     -ms-transform-origin: 66% 66%;
@@ -61,11 +70,41 @@
     transition: all 0.15s ease-in-out;
     width: 8px;
 }
+html[dir=ltr] .nice-select:after {
+    border-bottom: 2px solid #999;
+    border-right: 2px solid #999;
+    right: 12px;
+    -webkit-transform-origin: 66% 66%;
+    -ms-transform-origin: 66% 66%;
+    transform-origin: 66% 66%;
+    -webkit-transform: rotate(45deg);
+    -ms-transform: rotate(45deg);
+    transform: rotate(45deg);
+    -webkit-transition: all 0.15s ease-in-out;
+    transition: all 0.15s ease-in-out;
+}
 
-.nice-select.open:after {
+html[dir=rtl] .nice-select:after {
+    border-bottom: 2px solid #999 ;
+    border-left: 2px solid #999 ;
+    left: 12px ;
+    -webkit-transform-origin: 34% 66% ;
+    -ms-transform-origin: 34% 66% ;
+    transform-origin: 34% 66% ;
+    -webkit-transform: rotate(-45deg) ;
+    -ms-transform: rotate(-45deg) ;
+    transform: rotate(-45deg) ;
+}
+html[dir=ltr] .nice-select.open:after {
     -webkit-transform: rotate(-135deg);
     -ms-transform: rotate(-135deg);
     transform: rotate(-135deg);
+}
+
+html[dir=rtl] .nice-select.open:after{
+    -webkit-transform: rotate(135deg) !important;
+    -ms-transform: rotate(135deg) !important;
+    transform: rotate(135deg) !important;
 }
 
 .nice-select.open .list {
@@ -95,13 +134,22 @@
     right: 0 !important;
 }
 
-.nice-select.right {
+html[dir=ltr] .nice-select.right {
     float: right;
 }
 
-.nice-select.right .list {
+html[dir=rtl] .nice-select.right{
+    float: left;
+}
+
+html[dir=ltr] .nice-select.right .list {
     left: auto;
     right: 0;
+}
+
+html[dir=rtl] .nice-select.right .list {
+    right: auto;
+    left: 0;
 }
 
 .nice-select.small {
@@ -132,7 +180,6 @@
     pointer-events: none;
     position: absolute;
     top: 100%;
-    left: 0;
     -webkit-transform-origin: 50% 0;
     -ms-transform-origin: 50% 0;
     transform-origin: 50% 0;
@@ -142,6 +189,14 @@
     -webkit-transition: all 0.2s cubic-bezier(0.5, 0, 0, 1.25), opacity 0.15s ease-out;
     transition: all 0.2s cubic-bezier(0.5, 0, 0, 1.25), opacity 0.15s ease-out;
     z-index: 9;
+}
+
+html[dir=ltr] .nice-select .list{
+    left: 0;
+}
+
+html[dir=rtl] .nice-select .list{
+    right: 0;
 }
 
 .nice-select .list:hover .option:not(:hover) {
@@ -161,17 +216,22 @@
     -webkit-transition: all 0.2s;
     transition: all 0.2s;
 }
+html[dir=rtl] .nice-select .option{
+    padding-right: 18px !important;
+    padding-left: 29px !important;
+    text-align: right !important;
+}
 
 .nice-select .option:hover {
     background-color: #238AC1;
     color: #fff;
 }
 
-.nice-select .option.selected {
+.nice-select .option .selected {
     font-weight: bold;
 }
 
-.nice-select .option.disabled {
+.nice-select .option .disabled {
     background-color: transparent;
     color: #999;
     cursor: default;
@@ -181,11 +241,15 @@
     display: none;
 }
 
-.no-csspointerevents .nice-select.open .list {
+.no-csspointerevents .nice-select .open .list {
     display: block;
 }
 
 .contact-form-wrapper .list {
     background: #2f3341 none repeat scroll 0 0;
     border-radius: 0;
+}
+
+html[dir=rtl] .contact-form-wrapper .list{
+    background: #2f3341 none repeat scroll 100% 0 !important;
 }

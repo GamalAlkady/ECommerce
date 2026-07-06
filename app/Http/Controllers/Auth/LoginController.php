@@ -34,11 +34,20 @@ class LoginController extends Controller
     /**
      * Create a new controller instance.
      *
-     * @return void
+     * @return array
      */
 
     public function credentials(Request $request){
-        return ['email'=>$request->email,'password'=>$request->password,'status'=>'active','role'=>'admin'];
+        return ['email'=>$request->email,'password'=>$request->password,'status'=>'active'];
+    }
+
+    protected function authenticated(Request $request, $user)
+    {
+        if ($user->role == 'admin') {
+            return redirect()->route('admin');
+        } else {
+            return redirect()->route('user');
+        }
     }
     public function __construct()
     {
@@ -47,19 +56,14 @@ class LoginController extends Controller
 
     public function redirect($provider)
     {
-        // dd($provider);
      return Socialite::driver($provider)->redirect();
     }
- 
+
     public function Callback($provider)
     {
         $userSocial =   Socialite::driver($provider)->stateless()->user();
-        $users      =   User::where(['email' => $userSocial->getEmail()])->first();
-        // dd($users);
-        if($users){
-            Auth::login($users);
-            return redirect('/')->with('success','You are login from '.$provider);
-        }else{
+        $user      =   User::where(['email' => $userSocial->getEmail()])->first();
+        if(!$user){
             $user = User::create([
                 'name'          => $userSocial->getName(),
                 'email'         => $userSocial->getEmail(),
@@ -67,7 +71,12 @@ class LoginController extends Controller
                 'provider_id'   => $userSocial->getId(),
                 'provider'      => $provider,
             ]);
-         return redirect()->route('home');
         }
+            Auth::login($user);
+            if ($user->role == 'admin') {
+                return redirect()->route('admin')->with('success', 'login successfully');
+            } else {
+                return redirect()->route('user')->with('success', 'login successfully');
+            }
     }
 }

@@ -7,12 +7,11 @@
                     <!-- Top Left -->
                     <div class="top-left">
                         <ul class="list-main">
-                            @php
-                                $settings=DB::table('settings')->get();
-                                
-                            @endphp
-                            <li><i class="ti-headphone-alt"></i>@foreach($settings as $data) {{$data->phone}} @endforeach</li>
-                            <li><i class="ti-email"></i> @foreach($settings as $data) {{$data->email}} @endforeach</li>
+{{--                            <div class="logo">--}}
+                                <a href="{{route('home')}}"><img src="{{settings('logo')}}" alt="logo"></a>
+{{--                            </div>--}}
+{{--                            <li><i class="ti-headphone-alt"></i>{{settings('phone')}}</li>--}}
+{{--                            <li><i class="ti-email"></i> {{settings('email')}}</li>--}}
                         </ul>
                     </div>
                     <!--/ End Top Left -->
@@ -21,18 +20,21 @@
                     <!-- Top Right -->
                     <div class="right-content">
                         <ul class="list-main">
-                        <li><i class="ti-location-pin"></i> <a href="{{route('order.track')}}">Track Order</a></li>
+                            <li class="position-relative">
+{{--                            <x-switch-language />--}}
+                            </li>
+{{--                        <li><i class="ti-location-pin"></i> <a href="{{route('order.track')}}">{{__('Track Order')}}</a></li>--}}
                             {{-- <li><i class="ti-alarm-clock"></i> <a href="#">Daily deal</a></li> --}}
-                            @auth 
-                                @if(Auth::user()->role=='admin')
-                                    <li><i class="ti-user"></i> <a href="{{route('admin')}}"  target="_blank">Dashboard</a></li>
-                                @else 
-                                    <li><i class="ti-user"></i> <a href="{{route('user')}}"  target="_blank">Dashboard</a></li>
-                                @endif
-                                <li><i class="ti-power-off"></i> <a href="{{route('user.logout')}}">Logout</a></li>
+                            @auth
+{{--                                @if(Auth::user()->role=='admin')--}}
+                                    <li><i class="ti-user"></i> <a href="{{route(Auth::user()->role)}}"  target="_blank">{{__('Dashboard')}}</a></li>
+{{--                                @else--}}
+{{--                                    <li><i class="ti-user"></i> <a href="{{route('user')}}"  target="_blank">{{__('Dashboard')}}</a></li>--}}
+{{--                                @endif--}}
+                                <li><i class="ti-power-off"></i> <a href="{{route('user.logout')}}">{{__('Logout')}}</a></li>
 
                             @else
-                                <li><i class="ti-power-off"></i><a href="{{route('login.form')}}">Login /</a> <a href="{{route('register.form')}}">Register</a></li>
+                                <li><i class="ti-power-off"></i><a href="{{route('login.form')}}">{{__('Login')}} /</a> <a href="{{route('register.form')}}">{{__('Register')}}</a></li>
                             @endauth
                         </ul>
                     </div>
@@ -47,12 +49,9 @@
             <div class="row">
                 <div class="col-lg-2 col-md-2 col-12">
                     <!-- Logo -->
-                    <div class="logo">
-                        @php
-                            $settings=DB::table('settings')->get();
-                        @endphp                    
-                        <a href="{{route('home')}}"><img src="@foreach($settings as $data) {{$data->logo}} @endforeach" alt="logo"></a>
-                    </div>
+{{--                    <div class="logo">--}}
+{{--                        <a href="{{route('home')}}"><img src="{{settings('logo')}}" alt="logo"></a>--}}
+{{--                    </div>--}}
                     <!--/ End Logo -->
                     <!-- Search Form -->
                     <div class="search-top">
@@ -60,7 +59,7 @@
                         <!-- Search Form -->
                         <div class="search-top">
                             <form class="search-form">
-                                <input type="text" placeholder="Search here..." name="search">
+                                <input type="text" placeholder="{{__('Search here...')}}" name="search">
                                 <button value="search" type="submit"><i class="ti-search"></i></button>
                             </form>
                         </div>
@@ -73,14 +72,16 @@
                     <div class="search-bar-top">
                         <div class="search-bar">
                             <select>
-                                <option >All Category</option>
-                                @foreach(Helper::getAllCategory() as $cat)
+                                <option >{{__("All Categories")}}</option>
+                                @php $categories=Helper::getCategoriesHaveProducts(); @endphp
+                                @foreach($categories as $cat)
                                     <option>{{$cat->title}}</option>
                                 @endforeach
                             </select>
-                            <form method="POST" action="{{route('product.search')}}">
+
+                            <form method="POST" action="{{route('products.filter')}}">
                                 @csrf
-                                <input name="search" placeholder="Search Products Here....." type="search">
+                                <input name="search" placeholder="{{__('Search Products Here')}}..." type="search" value="{{request()->search}}">
                                 <button class="btnn" type="submit"><i class="ti-search"></i></button>
                             </form>
                         </div>
@@ -90,7 +91,7 @@
                     <div class="right-bar">
                         <!-- Search Form -->
                         <div class="sinlge-bar shopping">
-                            @php 
+                            @php
                                 $total_prod=0;
                                 $total_amount=0;
                             @endphp
@@ -107,7 +108,7 @@
                             @auth
                                 <div class="shopping-item">
                                     <div class="dropdown-cart-header">
-                                        <span>{{count(Helper::getAllProductFromWishlist())}} Items</span>
+                                        <span>{{count(Helper::getAllProductFromWishlist())}} {{__('Items')}}</span>
                                         <a href="{{route('wishlist')}}">View Wishlist</a>
                                     </div>
                                     <ul class="shopping-list">
@@ -119,17 +120,17 @@
                                                     <li>
                                                         <a href="{{route('wishlist-delete',$data->id)}}" class="remove" title="Remove this item"><i class="fa fa-remove"></i></a>
                                                         <a class="cart-img" href="#"><img src="{{$photo[0]}}" alt="{{$photo[0]}}"></a>
-                                                        <h4><a href="{{route('product-detail',$data->product['slug'])}}" target="_blank">{{$data->product['title']}}</a></h4>
+                                                        <h4><a href="{{route('products.details',$data->product['slug'])}}" target="_blank">{{$data->product['title']}}</a></h4>
                                                         <p class="quantity">{{$data->quantity}} x - <span class="amount">${{number_format($data->price,2)}}</span></p>
                                                     </li>
                                             @endforeach
                                     </ul>
                                     <div class="bottom">
                                         <div class="total">
-                                            <span>Total</span>
+                                            <span>{{__('Total')}}</span>
                                             <span class="total-amount">${{number_format(Helper::totalWishlistPrice(),2)}}</span>
                                         </div>
-                                        <a href="{{route('cart')}}" class="btn animate">Cart</a>
+                                        <a href="{{route('cart')}}" class="btn animate">{{__('Cart')}}</a>
                                     </div>
                                 </div>
                             @endauth
@@ -144,8 +145,8 @@
                             @auth
                                 <div class="shopping-item">
                                     <div class="dropdown-cart-header">
-                                        <span>{{count(Helper::getAllProductFromCart())}} Items</span>
-                                        <a href="{{route('cart')}}">View Cart</a>
+                                        <span>{{count(Helper::getAllProductFromCart())}} {{__('Items')}}</span>
+                                        <a href="{{route('cart')}}">{{__('View Cart')}}</a>
                                     </div>
                                     <ul class="shopping-list">
                                         {{-- {{Helper::getAllProductFromCart()}} --}}
@@ -156,17 +157,17 @@
                                                     <li>
                                                         <a href="{{route('cart-delete',$data->id)}}" class="remove" title="Remove this item"><i class="fa fa-remove"></i></a>
                                                         <a class="cart-img" href="#"><img src="{{$photo[0]}}" alt="{{$photo[0]}}"></a>
-                                                        <h4><a href="{{route('product-detail',$data->product['slug'])}}" target="_blank">{{$data->product['title']}}</a></h4>
+                                                        <h4><a href="{{route('products.details',$data->product['slug'])}}" target="_blank">{{$data->product['title']}}</a></h4>
                                                         <p class="quantity">{{$data->quantity}} x - <span class="amount">${{number_format($data->price,2)}}</span></p>
                                                     </li>
                                             @endforeach
                                     </ul>
                                     <div class="bottom">
                                         <div class="total">
-                                            <span>Total</span>
+                                            <span>{{__('Total')}}</span>
                                             <span class="total-amount">${{number_format(Helper::totalCartPrice(),2)}}</span>
                                         </div>
-                                        <a href="{{route('checkout')}}" class="btn animate">Checkout</a>
+                                        <a href="{{route('checkout')}}" class="btn animate">{{__('Checkout')}}</a>
                                     </div>
                                 </div>
                             @endauth
@@ -186,21 +187,29 @@
                         <div class="menu-area">
                             <!-- Main Menu -->
                             <nav class="navbar navbar-expand-lg">
-                                <div class="navbar-collapse">	
-                                    <div class="nav-inner">	
+                                <div class="navbar-collapse">
+                                    <div class="nav-inner">
                                         <ul class="nav main-menu menu navbar-nav">
-                                            <li class="{{Request::path()=='home' ? 'active' : ''}}"><a href="{{route('home')}}">Home</a></li>
-                                            <li class="{{Request::path()=='about-us' ? 'active' : ''}}"><a href="{{route('about-us')}}">About Us</a></li>
-                                            <li class="@if(Request::path()=='product-grids'||Request::path()=='product-lists')  active  @endif"><a href="{{route('product-grids')}}">Products</a><span class="new">New</span></li>												
-                                                {{Helper::getHeaderCategory()}}
-                                            <li class="{{Request::path()=='blog' ? 'active' : ''}}"><a href="{{route('blog')}}">Blog</a></li>									
-                                               
-                                            <li class="{{Request::path()=='contact' ? 'active' : ''}}"><a href="{{route('contact')}}">Contact Us</a></li>
+
+                                            <li class="{{Request::routeIs('home') ? 'active' : ''}}"><a href="{{route('home')}}">{{__('Home')}}</a></li>
+                                            @php
+
+                                            @endphp
+                                            <li @class(['active'=>request()->routeIs('category.products')])>
+                                                <x-dropdown name="category" title='Categories'  :menu="Helper::getCategoriesWithChilds()"
+                                                            route="{{route('category.products')}}" child="childs" routeChild="{{route('category.products')}}" />
+                                            </li>
+                                            <li class="@if(Request::routeIs('products','products.list','products.details'))  active  @endif"><a href="{{route('products')}}">{{__('Products')}}</a></li>
+{{--                                            <li class="@if(Request::path()=='product-grids'||Request::path()=='product-lists')  active  @endif"><a href="{{route('product-grids')}}">{{__('Products')}}</a><span class="new">New</span></li>--}}
+{{--                                            <li class="{{Request::path()=='blog' ? 'active' : ''}}"><a href="{{route('blog')}}">{{__('Blog')}}</a></li>--}}
+
+                                            <li class="{{Request::routeIs('about-us') ? 'active' : ''}}"><a href="{{route('about-us')}}">{{__('About Us')}}</a></li>
+                                            <li class="{{Request::path()=='contact' ? 'active' : ''}}"><a href="{{route('contact')}}">{{__('Contact Us')}}</a></li>
                                         </ul>
                                     </div>
                                 </div>
                             </nav>
-                            <!--/ End Main Menu -->	
+                            <!--/ End Main Menu -->
                         </div>
                     </div>
                 </div>

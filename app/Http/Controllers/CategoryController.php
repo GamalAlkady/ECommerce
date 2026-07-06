@@ -2,12 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CategoryRequest;
+use App\Http\Resources\CategoryResource;
+use App\Http\Resources\UserResource;
+use App\Repositories\Category\ICategoryRepository;
 use Illuminate\Http\Request;
 use App\Models\Category;
 use Illuminate\Support\Str;
 
 class CategoryController extends Controller
 {
+
+    private ICategoryRepository $repo;
+
+    public function __construct(ICategoryRepository $repo)
+    {
+        $this->repo = $repo;
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -15,8 +27,7 @@ class CategoryController extends Controller
      */
     public function index()
     {
-        $category=Category::getAllCategory();
-        // return $category;
+        $category=$this->repo->withoutScopes('active')->paginate();
         return view('backend.category.index')->with('categories',$category);
     }
 
@@ -27,7 +38,7 @@ class CategoryController extends Controller
      */
     public function create()
     {
-        $parent_cats=Category::where('is_parent',1)->orderBy('title','ASC')->get();
+        $parent_cats=$this->repo->getParents();
         return view('backend.category.create')->with('parent_cats',$parent_cats);
     }
 
@@ -37,36 +48,18 @@ class CategoryController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(CategoryRequest $request)
     {
-        // return $request->all();
-        $this->validate($request,[
-            'title'=>'string|required',
-            'summary'=>'string|nullable',
-            'photo'=>'string|nullable',
-            'status'=>'required|in:active,inactive',
-            'is_parent'=>'sometimes|in:1',
-            'parent_id'=>'nullable|exists:categories,id',
-        ]);
-        $data= $request->all();
-        $slug=Str::slug($request->title);
-        $count=Category::where('slug',$slug)->count();
-        if($count>0){
-            $slug=$slug.'-'.date('ymdis').'-'.rand(0,999);
-        }
-        $data['slug']=$slug;
+        $data= $request->validated();
         $data['is_parent']=$request->input('is_parent',0);
-        // return $data;   
-        $status=Category::create($data);
+        $status = $this->repo->create($data);
         if($status){
-            request()->session()->flash('success','Category successfully added');
+            request()->session()->flash('success','Successfully added');
         }
         else{
             request()->session()->flash('error','Error occurred, Please try again!');
         }
         return redirect()->route('category.index');
-
-
     }
 
     /**
@@ -83,43 +76,35 @@ class CategoryController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  int  $id
+     * @param Category $category
      * @return \Illuminate\Http\Response
      */
-    public function edit($id)
+    public function edit(Category $category)
     {
-        $parent_cats=Category::where('is_parent',1)->get();
-        $category=Category::findOrFail($id);
-        return view('backend.category.edit')->with('category',$category)->with('parent_cats',$parent_cats);
+//        return $category->id;
+        $parent_cats=$this->repo->getParents($category->id);
+//        $category=Category::findOrFail($id);
+        return view('backend.category.create')->with('category',$category)->with('parent_cats',$parent_cats);
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @param CategoryRequest $request
+     * @param Category $category
      */
-    public function update(Request $request, $id)
+    public function update(CategoryRequest $request, Category $category)
     {
-        // return $request->all();
-        $category=Category::findOrFail($id);
-        $this->validate($request,[
-            'title'=>'string|required',
-            'summary'=>'string|nullable',
-            'photo'=>'string|nullable',
-            'status'=>'required|in:active,inactive',
-            'is_parent'=>'sometimes|in:1',
-            'parent_id'=>'nullable|exists:categories,id',
-        ]);
-        $data= $request->all();
-        $data['is_parent']=$request->input('is_parent',0);
-        // return $data;
-        $status=$category->fill($data)->save();
-        if($status){
-            request()->session()->flash('success','Category successfully updated');
+        $data = $request->validated();
+        if(isset($data['is_parent'])){
+            $data['parent_id']=null;
         }
-        else{
+
+        try {
+            $response = $this->repo->save($category,$data);
+            request()->session()->flash($response['status'], $response['msg']);
+        }catch(\Exception $ex){
+//            request()->session()->flash('error',$ex->getMessage());
             request()->session()->flash('error','Error occurred, Please try again!');
         }
         return redirect()->route('category.index');
@@ -128,26 +113,20 @@ class CategoryController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  int  $id
+     * @param Category $category
      * @return \Illuminate\Http\Response
      */
-    public function destroy($id)
+    public function destroy(Category $category)
     {
-        $category=Category::findOrFail($id);
-        $child_cat_id=Category::where('parent_id',$id)->pluck('id');
-        // return $child_cat_id;
-        $status=$category->delete();
-        
-        if($status){
-            if(count($child_cat_id)>0){
-                Category::shiftChild($child_cat_id);
-            }
-            request()->session()->flash('success','Category successfully deleted');
+        try {
+            $this->repo->delete($category);
+            request()->session()->flash('success','Successfully deleted');
+
+        }catch (\Throwable){
+            request()->session()->flash('error','Error occurred, Please try again');
+
         }
-        else{
-            request()->session()->flash('error','Error while deleting category');
-        }
-        return redirect()->route('category.index');
+        return back();
     }
 
     public function getChildByParent(Request $request){

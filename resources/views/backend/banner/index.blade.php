@@ -9,8 +9,8 @@
          </div>
      </div>
     <div class="card-header py-3">
-      <h6 class="m-0 font-weight-bold text-primary float-left">Banners List</h6>
-      <a href="{{route('banner.create')}}" class="btn btn-primary btn-sm float-right" data-toggle="tooltip" data-placement="bottom" title="Add User"><i class="fas fa-plus"></i> Add Banner</a>
+      <h6 class="m-0 font-weight-bold text-primary float-left">{{__('Banners List')}}</h6>
+      <a href="{{route('banner.create')}}" class="btn btn-primary btn-sm float-right" data-toggle="tooltip" data-placement="bottom" title="Add User"><i class="fas fa-plus mr-2"></i>{{__('Add Banner')}}</a>
     </div>
     <div class="card-body">
       <div class="table-responsive">
@@ -18,26 +18,26 @@
         <table class="table table-bordered" id="banner-dataTable" width="100%" cellspacing="0">
           <thead>
             <tr>
-              <th>S.N.</th>
-              <th>Title</th>
-              <th>Slug</th>
-              <th>Photo</th>
-              <th>Status</th>
-              <th>Action</th>
+              <th width="5">{{__('S.N')}}</th>
+              <th>{{__('Title')}}</th>
+              <th>{{__('Slug')}}</th>
+              <th width="10">{{__('Photo')}}</th>
+              <th width="10">{{__('Status')}}</th>
+              <th width="15">{{__('Action')}}</th>
             </tr>
           </thead>
           <tfoot>
             <tr>
-              <th>S.N.</th>
-              <th>Title</th>
-              <th>Slug</th>
-              <th>Photo</th>
-              <th>Status</th>
-              <th>Action</th>
+                <th>{{__('S.N')}}</th>
+                <th>{{__('Title')}}</th>
+                <th>{{__('Slug')}}</th>
+                <th>{{__('Photo')}}</th>
+                <th>{{__('Status')}}</th>
+                <th>{{__('Action')}}</th>
               </tr>
           </tfoot>
           <tbody>
-            @foreach($banners as $banner)   
+            @foreach($banners as $banner)
                 <tr>
                     <td>{{$banner->id}}</td>
                     <td>{{$banner->title}}</td>
@@ -56,41 +56,21 @@
                             <span class="badge badge-warning">{{$banner->status}}</span>
                         @endif
                     </td>
-                    <td>
-                        <a href="{{route('banner.edit',$banner->id)}}" class="btn btn-primary btn-sm float-left mr-1" style="height:30px; width:30px;border-radius:50%" data-toggle="tooltip" title="edit" data-placement="bottom"><i class="fas fa-edit"></i></a>
+                    <td class="d-flex justify-content-between">
+                        <a href="{{route('banner.edit',$banner->id)}}" class="btn btn-primary btn-sm float-left mr-1" data-toggle="tooltip" title="edit" data-placement="bottom"><i class="fas fa-edit"></i></a>
                         <form method="POST" action="{{route('banner.destroy',[$banner->id])}}">
-                          @csrf 
+                          @csrf
                           @method('delete')
-                              <button class="btn btn-danger btn-sm dltBtn" data-id={{$banner->id}} style="height:30px; width:30px;border-radius:50%" data-toggle="tooltip" data-placement="bottom" title="Delete"><i class="fas fa-trash-alt"></i></button>
+                              <button class="btn btn-danger btn-sm dltBtn" data-id={{$banner->id}} data-toggle="tooltip" data-placement="bottom" title="Delete"><i class="fas fa-trash-alt"></i></button>
                         </form>
                     </td>
-                    {{-- Delete Modal --}}
-                    {{-- <div class="modal fade" id="delModal{{$user->id}}" tabindex="-1" role="dialog" aria-labelledby="#delModal{{$user->id}}Label" aria-hidden="true">
-                        <div class="modal-dialog" role="document">
-                          <div class="modal-content">
-                            <div class="modal-header">
-                              <h5 class="modal-title" id="#delModal{{$user->id}}Label">Delete user</h5>
-                              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                              </button>
-                            </div>
-                            <div class="modal-body">
-                              <form method="post" action="{{ route('banners.destroy',$user->id) }}">
-                                @csrf 
-                                @method('delete')
-                                <button type="submit" class="btn btn-danger" style="margin:auto; text-align:center">Parmanent delete user</button>
-                              </form>
-                            </div>
-                          </div>
-                        </div>
-                    </div> --}}
-                </tr>  
+                </tr>
             @endforeach
           </tbody>
         </table>
-        <span style="float:right">{{$banners->links()}}</span>
+        <span style="">{{$banners->links()}}</span>
         @else
-          <h6 class="text-center">No banners found!!! Please create banner</h6>
+          <h6 class="text-center">{{__('No banners found!!! Please create banner')}}</h6>
         @endif
       </div>
     </div>
@@ -102,7 +82,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/1.1.3/sweetalert.min.css" />
   <style>
       div.dataTables_wrapper div.dataTables_paginate{
-          display: none;
+          /*display: none;*/
       }
       .zoom {
         transition: transform .2s; /* Animation */
@@ -110,6 +90,10 @@
 
       .zoom:hover {
         transform: scale(3.2);
+      }
+
+      html[dir=rtl] div.dataTables_wrapper div.dataTables_filter {
+          text-align: left;
       }
   </style>
 @endpush
@@ -123,21 +107,75 @@
 
   <!-- Page level custom scripts -->
   <script src="{{asset('backend/js/demo/datatables-demo.js')}}"></script>
+  <script src="{{asset('js/lang.js')}}"></script>
+
   <script>
-      
-      $('#banner-dataTable').DataTable( {
-            "columnDefs":[
-                {
-                    "orderable":false,
-                    "targets":[3,4,5]
-                }
-            ]
+      // console.log(location.href)
+
+      var table  = $('#banner-dataTable').DataTable( {
+          serverSide: false,
+          'order':[],
+          pagingType: 'full',
+          paging:false,
+          info: false,
+          pageLength:10,
+          language: {url:'https://cdn.datatables.net/plug-ins/1.13.1/i18n/{!!app()->getLocale()!!}.json',},
+          "columnDefs":[
+              {
+                  "orderable":false,
+                  "targets":[3,4,5]
+              }
+          ],
+          // ajax: {
+          //     url:"/api/banner",
+          //     dataFilter: function(data){
+          //         var json = jQuery.parseJSON( data );
+          //         console.log(json)
+          //         json.recordsTotal = json.total;
+          //         json.recordsFiltered = json.total;
+          //         // json.data = json.list;
+          //         return JSON.stringify( json ); // return JSON string
+          //     }
+          // },
+          // "columns":[
+          //     {data:'id'},
+          //     {data:'title'},
+          //     {data:'slug'},
+          //     {
+          //         data:'photo',
+          //         render:function (data,type){
+          //             return `<img src="${data}" class="img-fluid zoom" style="max-width:80px" alt="${data}">`;
+          //         }
+          //     },
+          //     {
+          //         data:'status',
+          //         render:function (data,type){
+          //             let span=`<span class="badge badge-success">${data}</span>`;
+          //             if(data!='active')
+          //                 span= `<span class="badge badge-warning">${data}</span>`;
+          //             return span;
+          //         }
+          //     },
+          //     {
+          //         data:'id',
+          //         render:function (data){
+          //             let actions = `<div class="d-flex justify-content-around">`;
+          //              actions += `<a href="${location.href +'/'+data+'/edit'}" class="btn btn-primary btn-sm float-left mr-1"  data-toggle="tooltip" title="edit" data-placement="bottom"><i class="fas fa-edit"></i></a>`;
+          //             actions+=`<form method="POST" action="http://127.0.0.1:8000/admin/banner/9">`;
+          //             actions+='<input type="hidden" name="_token" value="88wydinvPpdndk5GOLZWPAodQi0pQjbBXLF4Qpg6"><input type="hidden" name="_method" value="delete">';
+          //             actions+=`<button class="btn btn-danger btn-sm dltBtn" data-id="9"  data-toggle="tooltip" data-placement="bottom" title="Delete"><i class="fas fa-trash-alt"></i></button>`;
+          //             actions+='</form></div>';
+          //             return actions;
+          //         }
+          //     },
+          // ],
+          //
+          // processing: false,
         } );
 
-        // Sweet alert
-
+      // table.page('next').draw(false);
         function deleteData(id){
-            
+
         }
   </script>
   <script>

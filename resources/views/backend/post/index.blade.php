@@ -9,8 +9,8 @@
          </div>
      </div>
     <div class="card-header py-3">
-      <h6 class="m-0 font-weight-bold text-primary float-left">Post Lists</h6>
-      <a href="{{route('post.create')}}" class="btn btn-primary btn-sm float-right" data-toggle="tooltip" data-placement="bottom" title="Add User"><i class="fas fa-plus"></i> Add Post</a>
+      <h6 class="m-0 font-weight-bold text-primary float-left">{{__('Posts List')}}</h6>
+      <a href="{{route('post.create')}}" class="btn btn-primary btn-sm float-right" data-toggle="tooltip" data-placement="bottom" title="Add User"><i class="fas fa-plus mr-1"></i>{{__('Add Post')}}</a>
     </div>
     <div class="card-body">
       <div class="table-responsive">
@@ -18,47 +18,39 @@
         <table class="table table-bordered" id="product-dataTable" width="100%" cellspacing="0">
           <thead>
             <tr>
-              <th>S.N.</th>
-              <th>Title</th>
-              <th>Category</th>
-              <th>Tag</th>
-              <th>Author</th>
-              <th>Photo</th>
-              <th>Status</th>
-              <th>Action</th>
+                <th width="5%">{{__('S.N')}}</th>
+                <th width="20%">{{__('Title')}}</th>
+                <th>{{__('Category')}}</th>
+                <th>{{__('Tags')}}</th>
+                <th>{{__('Author')}}</th>
+                <th width="10%">{{__('Photo')}}</th>
+                <th width="5%">{{__('Status')}}</th>
+                <th width="10%">{{__('Actions')}}</th>
             </tr>
           </thead>
           <tfoot>
             <tr>
-              <th>S.N.</th>
-              <th>Title</th>
-              <th>Category</th>
-              <th>Tag</th>
-              <th>Author</th>
-              <th>Photo</th>
-              <th>Status</th>
-              <th>Action</th>
+                <th>{{__('S.N')}}</th>
+                <th>{{__('Title')}}</th>
+                <th>{{__('Category')}}</th>
+                <th>{{__('Tags')}}</th>
+                <th>{{__('Author')}}</th>
+                <th>{{__('Photo')}}</th>
+                <th>{{__('Status')}}</th>
+                <th>{{__('Actions')}}</th>
             </tr>
           </tfoot>
           <tbody>
-           
-            @foreach($posts as $post)   
-              @php 
-              $author_info=DB::table('users')->select('name')->where('id',$post->added_by)->get();
-              // dd($sub_cat_info);
-              // dd($author_info);
 
-              @endphp
+            @foreach($posts as $post)
                 <tr>
                     <td>{{$post->id}}</td>
                     <td>{{$post->title}}</td>
                     <td>{{$post->cat_info->title}}</td>
-                    <td>{{$post->tags}}</td>
+                    <td>{{Arr::join(Arr::wrap($post->tags), ', ')}}</td>
 
                     <td>
-                      @foreach($author_info as $data)
-                          {{$data->name}}
-                      @endforeach
+                        {{$post->author_info?->name}}
                     </td>
                     <td>
                         @if($post->photo)
@@ -66,7 +58,7 @@
                         @else
                             <img src="{{asset('backend/img/thumbnail-default.jpg')}}" class="img-fluid" style="max-width:80px" alt="avatar.png">
                         @endif
-                    </td>                   
+                    </td>
                     <td>
                         @if($post->status=='active')
                             <span class="badge badge-success">{{$post->status}}</span>
@@ -75,20 +67,22 @@
                         @endif
                     </td>
                     <td>
-                        <a href="{{route('post.edit',$post->id)}}" class="btn btn-primary btn-sm float-left mr-1" style="height:30px; width:30px;border-radius:50%" data-toggle="tooltip" title="edit" data-placement="bottom"><i class="fas fa-edit"></i></a>
-                    <form method="POST" action="{{route('post.destroy',[$post->id])}}">
-                      @csrf 
-                      @method('delete')
-                          <button class="btn btn-danger btn-sm dltBtn" data-id={{$post->id}} style="height:30px; width:30px;border-radius:50%" data-toggle="tooltip" data-placement="bottom" title="Delete"><i class="fas fa-trash-alt"></i></button>
-                        </form>
+                        <div class="d-flex justify-content-between">
+                            <a href="{{route('post.edit',$post->id)}}" class="btn btn-primary btn-sm float-left mr-1" data-toggle="tooltip" title="edit" data-placement="bottom"><i class="fas fa-edit"></i></a>
+                            <form method="POST" action="{{route('post.destroy',[$post->id])}}">
+                                @csrf
+                                @method('delete')
+                                <button class="btn btn-danger btn-sm dltBtn" data-id={{$post->id}} data-toggle="tooltip" data-placement="bottom" title="Delete"><i class="fas fa-trash-alt"></i></button>
+                            </form>
+                        </div>
                     </td>
-                </tr>  
+                </tr>
             @endforeach
           </tbody>
         </table>
-        <span style="float:right">{{$posts->links()}}</span>
+        {{$posts->links()}}
         @else
-          <h6 class="text-center">No posts found!!! Please create Post</h6>
+          <h6 class="text-center">{{__('No posts found!!! Please create Post')}}</h6>
         @endif
       </div>
     </div>
@@ -122,12 +116,19 @@
   <!-- Page level custom scripts -->
   <script src="{{asset('backend/js/demo/datatables-demo.js')}}"></script>
   <script>
-      
+
       $('#product-dataTable').DataTable( {
+          "scrollX": false,
+          order:[],
+          searching: true,
+          select:true,
+          paging: false,
+          info:false,
+          language: {url:'https://cdn.datatables.net/plug-ins/1.13.1/i18n/{!!app()->getLocale()!!}.json'},
             "columnDefs":[
                 {
                     "orderable":false,
-                    "targets":[8,9,10]
+                    "targets":[3,4,5,6,7]
                 }
             ]
         } );
@@ -135,7 +136,7 @@
         // Sweet alert
 
         function deleteData(id){
-            
+
         }
   </script>
   <script>

@@ -35,8 +35,8 @@ return [
         'redirect' => 'http://localhost:8000/login/github/callback',
      ],
      'google' => [
-        'client_id' => 'YOUR_GOOGLE_API', //Google API
-        'client_secret' => 'YOUR_GOOGLE_SECRET', //Google Secret
+        'client_id' => env('GOOGLE_CLIENT_ID'), //Google API
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'), //Google Secret
         'redirect' => 'http://localhost:8000/login/google/callback',
      ],
      'facebook' => [
@@ -45,4 +45,9 @@ return [
         'redirect' => 'http://localhost:8000/login/facebook/callback',
      ],
 
+    'whatsapp' => [
+        'from-phone-number-id' => env('WHATSAPP_FROM_PHONE_NUMBER_ID'),
+        'whatsapp_business_account_id' => env('WHATSAPP_BUSINESS_ACCOUNT_ID'),
+        'token' => env('WHATSAPP_TOKEN'),
+    ],
 ];

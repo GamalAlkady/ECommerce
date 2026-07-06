@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{app()->getLocale()}}" dir="{{app()->isLocale('en')?'ltr':'rtl'}}">
 
 @include('backend.layouts.head')
 
-<body id="page-top">
+<body id="page-top" >
 
   <!-- Page Wrapper -->
   <div id="wrapper">

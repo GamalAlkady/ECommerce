@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use App\Models\Settings;
 use App\User;
 use App\Rules\MatchOldPassword;
 use Hash;
 use Carbon\Carbon;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Session;
 use Spatie\Activitylog\Models\Activity;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
@@ -49,49 +53,37 @@ class AdminController extends Controller
     }
 
     public function settings(){
-        $data=Settings::first();
-        return view('backend.setting')->with('data',$data);
+        $whatsapp_business_account_id = config('services.whatsapp.from-phone-number-id');
+        $whatsapp_access_token        = config('services.whatsapp.token');
+
+//        return $response->json();
+
+        return view('backend.setting');
     }
 
     public function settingsUpdate(Request $request){
-        // return $request->all();
-        $this->validate($request,[
-            'short_des'=>'required|string',
-            'description'=>'required|string',
-            'photo'=>'required',
-            'logo'=>'required',
-            'address'=>'required|string',
-            'email'=>'required|email',
-            'phone'=>'required|string',
-        ]);
-        $data=$request->all();
-        // return $data;
-        $settings=Settings::first();
-        // return $settings;
-        $status=$settings->fill($data)->save();
-        if($status){
-            request()->session()->flash('success','Setting successfully updated');
+        if ($request->has('app_name')){
+            $rules = Setting::getValidationRules();
+            $data=$request->validate($rules);
+            $data = Arr::except($request->validate($rules),['whatsapp_phone_number_id','whatsapp_access_token']);
+            $validSettings = array_keys($rules);
+
+            foreach ($data as $key => $val) {
+                if (in_array($key, $validSettings)) {
+                    Setting::add($key, $val, Setting::getDataType($key));
+                }
+            }
         }
-        else{
-            request()->session()->flash('error','Please try again');
+        elseif ($request->has('whatsapp_phone_number_id')) {
+            if (setEnvs([
+                'WHATSAPP_FROM_PHONE_NUMBER_ID' => $request->whatsapp_phone_number_id,
+                "WHATSAPP_BUSINESS_ACCOUNT_ID" => $request->whatsapp_business_account_id,
+                "WHATSAPP_TOKEN" => $request->whatsapp_access_token
+            ])) {
+                \Helper::refreshWhatsappTemplates();
+            }
         }
-        return redirect()->route('admin');
-    }
-
-    public function changePassword(){
-        return view('backend.layouts.changePassword');
-    }
-    public function changPasswordStore(Request $request)
-    {
-        $request->validate([
-            'current_password' => ['required', new MatchOldPassword],
-            'new_password' => ['required'],
-            'new_confirm_password' => ['same:new_password'],
-        ]);
-
-        User::find(auth()->user()->id)->update(['password'=> Hash::make($request->new_password)]);
-
-        return redirect()->route('admin')->with('success','Password successfully changed');
+        return redirect()->route('settings')->with('success', 'Settings has been saved.');
     }
 
     // Pie chart

@@ -2,12 +2,28 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ShippingRequest;
+use App\Repositories\Currency\ICurrencyRepository;
+use App\Repositories\Shipping\IShippingRepository;
+use App\Repositories\Shipping\ShippingRepository;
 use Illuminate\Http\Request;
 use App\Models\Shipping;
-use App\Models\Coupon;
 
 class ShippingController extends Controller
 {
+
+    private IShippingRepository $shippingRepo;
+    private ICurrencyRepository $currencyRepo;
+
+    public function __construct(
+        ShippingRepository $shippingRepo,
+        ICurrencyRepository $currencyRepo
+    )
+    {
+        $this->shippingRepo = $shippingRepo;
+        $this->currencyRepo = $currencyRepo;
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -15,8 +31,8 @@ class ShippingController extends Controller
      */
     public function index()
     {
-        $shipping=Shipping::orderBy('id','DESC')->paginate(10);
-        return view('backend.shipping.index')->with('shippings',$shipping);
+        $shipping = $this->shippingRepo->paginate();
+        return view('backend.shipping.index')->with('shippings', $shipping);
     }
 
     /**
@@ -26,30 +42,25 @@ class ShippingController extends Controller
      */
     public function create()
     {
-        return view('backend.shipping.create');
+        $currencies=$this->currencyRepo->getArray();
+        return view('backend.shipping.create',compact('currencies'));
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param ShippingRequest $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(ShippingRequest $request)
     {
-        $this->validate($request,[
-            'type'=>'string|required',
-            'price'=>'nullable|numeric',
-            'status'=>'required|in:active,inactive'
-        ]);
-        $data=$request->all();
+        $data = $request->validated();
         // return $data;
-        $status=Shipping::create($data);
-        if($status){
-            request()->session()->flash('success','Shipping successfully created');
-        }
-        else{
-            request()->session()->flash('error','Error, Please try again');
+        $status = $this->shippingRepo->create($data);
+        if ($status) {
+            request()->session()->flash('success', 'Successfully created');
+        } else {
+            request()->session()->flash('error','Error occurred, Please try again');
         }
         return redirect()->route('shipping.index');
     }
@@ -57,7 +68,7 @@ class ShippingController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  int  $id
+     * @param int $id
      * @return \Illuminate\Http\Response
      */
     public function show($id)
@@ -68,41 +79,30 @@ class ShippingController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  int  $id
+     * @param Shipping $shipping
      * @return \Illuminate\Http\Response
      */
-    public function edit($id)
+    public function edit(Shipping $shipping)
     {
-        $shipping=Shipping::find($id);
-        if(!$shipping){
-            request()->session()->flash('error','Shipping not found');
-        }
-        return view('backend.shipping.edit')->with('shipping',$shipping);
+        $currencies=$this->currencyRepo->getArray();
+        return view('backend.shipping.create',compact('shipping','currencies'));
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
+     * @param ShippingRequest $request
+     * @param Shipping $shipping
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id)
+    public function update(ShippingRequest $request, Shipping $shipping)
     {
-        $shipping=Shipping::find($id);
-        $this->validate($request,[
-            'type'=>'string|required',
-            'price'=>'nullable|numeric',
-            'status'=>'required|in:active,inactive'
-        ]);
-        $data=$request->all();
-        // return $data;
-        $status=$shipping->fill($data)->save();
-        if($status){
-            request()->session()->flash('success','Shipping successfully updated');
-        }
-        else{
-            request()->session()->flash('error','Error, Please try again');
+        $data = $request->validated();
+        try {
+            $response = $this->shippingRepo->save($shipping, $data);
+            request()->session()->flash($response['status'], $response['msg']);
+        } catch (\Throwable) {
+            request()->session()->flash('error','Error occurred, Please try again');
         }
         return redirect()->route('shipping.index');
     }
@@ -110,25 +110,17 @@ class ShippingController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  int  $id
+     * @param Shipping $shipping
      * @return \Illuminate\Http\Response
      */
-    public function destroy($id)
+    public function destroy(Shipping $shipping)
     {
-        $shipping=Shipping::find($id);
-        if($shipping){
-            $status=$shipping->delete();
-            if($status){
-                request()->session()->flash('success','Shipping successfully deleted');
-            }
-            else{
-                request()->session()->flash('error','Error, Please try again');
-            }
-            return redirect()->route('shipping.index');
+        $status = $shipping->delete();
+        if ($status) {
+            request()->session()->flash('success', 'Successfully deleted');
+        } else {
+            request()->session()->flash('error','Error occurred, Please try again');
         }
-        else{
-            request()->session()->flash('error','Shipping not found');
-            return redirect()->back();
-        }
+        return redirect()->route('shipping.index');
     }
 }

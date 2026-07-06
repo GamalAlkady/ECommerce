@@ -9,39 +9,35 @@
          </div>
      </div>
     <div class="card-header py-3">
-      <h6 class="m-0 font-weight-bold text-primary float-left">Comment Lists</h6>
+      <h6 class="m-0 font-weight-bold text-primary float-left">{{__('Comments List')}}</h6>
     </div>
     <div class="card-body">
       <div class="table-responsive">
-        @if(count($comments)>0)
         <table class="table table-bordered" id="order-dataTable" width="100%" cellspacing="0">
           <thead>
             <tr>
-              <th>S.N.</th>
-              <th>Author</th>
-              <th>Post Title</th>
-              <th>Message</th>
-              <th>Date</th>
-              <th>Status</th>
-              <th>Action</th>
+              <th>{{__('S.N')}}</th>
+              <th>{{__('Post Title')}}</th>
+              <th>{{__('Text')}}</th>
+              <th>{{__('Date')}}</th>
+              <th>{{__('Status')}}</th>
+              <th width="10%">{{__('Action')}}</th>
             </tr>
           </thead>
           <tfoot>
             <tr>
-              <th>S.N.</th>
-              <th>Author</th>
-              <th>Post Title</th>
-              <th>Message</th>
-              <th>Date</th>
-              <th>Status</th>
-              <th>Action</th>
+              <th>{{__('S.N')}}</th>
+              <th>{{__('Post Title')}}</th>
+              <th>{{__('Text')}}</th>
+              <th>{{__('Date')}}</th>
+              <th>{{__('Status')}}</th>
+              <th>{{__('Action')}}</th>
             </tr>
           </tfoot>
           <tbody>
             @foreach($comments as $comment)
                 <tr>
                     <td>{{$comment->id}}</td>
-                    <td>{{$comment->user_info['name']}}</td>
                     <td>{{$comment->post->title}}</td>
                     <td>{{$comment->comment}}</td>
                     <td>{{$comment->created_at->format('M d D, Y g: i a')}}</td>
@@ -52,12 +48,12 @@
                           <span class="badge badge-warning">{{$comment->status}}</span>
                         @endif
                     </td>
-                    <td>
-                        <a href="{{route('user.post-comment.edit',$comment->id)}}" class="btn btn-primary btn-sm float-left mr-1" style="height:30px; width:30px;border-radius:50%" data-toggle="tooltip" title="edit" data-placement="bottom"><i class="fas fa-edit"></i></a>
-                        <form method="POST" action="{{route('user.post-comment.delete',[$comment->id])}}">
+                    <td class="d-flex">
+                        <a href="{{route('user.post-comment.edit',$comment->id)}}" class="btn btn-primary btn-sm w-50 mr-1"  data-toggle="tooltip" title="edit" data-placement="bottom"><i class="fas fa-edit"></i></a>
+                        <form method="POST" action="{{route('user.post-comment.delete',[$comment->id])}}" class="w-50">
                           @csrf
                           @method('delete')
-                              <button class="btn btn-danger btn-sm dltBtn" data-id={{$comment->id}} style="height:30px; width:30px;border-radius:50%" data-toggle="tooltip" data-placement="bottom" title="Delete"><i class="fas fa-trash-alt"></i></button>
+                              <button class="btn btn-danger btn-sm dltBtn w-100" data-id="{{$comment->id}}"  data-toggle="tooltip" data-placement="bottom" title="Delete"><i class="fas fa-trash-alt"></i></button>
                         </form>
                     </td>
                 </tr>
@@ -65,9 +61,6 @@
           </tbody>
         </table>
         <span style="float:right">{{$comments->links()}}</span>
-        @else
-          <h6 class="text-center">No post comments found!!!</h6>
-        @endif
       </div>
     </div>
 </div>

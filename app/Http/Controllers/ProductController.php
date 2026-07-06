@@ -2,89 +2,74 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ProductsRequest;
+use App\Repositories\Brand\IBrandRepository;
+use App\Repositories\Category\ICategoryRepository;
+use App\Repositories\Currency\ICurrencyRepository;
+use App\Repositories\Product\IProductRepository;
 use Illuminate\Http\Request;
 use App\Models\Product;
-use App\Models\Category;
-use App\Models\Brand;
-
-use Illuminate\Support\Str;
 
 class ProductController extends Controller
 {
+
+    private IProductRepository $productRepo;
+    private IBrandRepository $brandRepo;
+    private ICategoryRepository $categoryRepo;
+    private ICurrencyRepository $currencyRepo;
+
+    public function __construct(
+        IProductRepository  $productRepo,
+        IBrandRepository    $brandRepo,
+        ICategoryRepository $categoryRepo,
+        ICurrencyRepository $currencyRepo
+    )
+    {
+        $this->productRepo = $productRepo;
+        $this->brandRepo = $brandRepo;
+        $this->categoryRepo = $categoryRepo;
+        $this->currencyRepo = $currencyRepo;
+    }
+
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View|\Illuminate\Foundation\Application
      */
     public function index()
     {
-        $products=Product::getAllProduct();
-        // return $products;
-        return view('backend.product.index')->with('products',$products);
+//        $products=Product::getAllProduct();
+        $products = $this->productRepo->withoutScopes('active')->paginate();
+        return view('backend.product.index')->with('products', $products);
     }
 
     /**
      * Show the form for creating a new resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View|\Illuminate\Foundation\Application
      */
     public function create()
     {
-        $brand=Brand::get();
-        $category=Category::where('is_parent',1)->get();
-        // return $category;
-        return view('backend.product.create')->with('categories',$category)->with('brands',$brand);
+        $brands = $this->brandRepo->get();
+        $categories = $this->categoryRepo->getParents();
+        $currencies = $this->currencyRepo->getArray();
+        return view('backend.product.create', compact('currencies', 'categories', 'brands'));
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\RedirectResponse
      */
-    public function store(Request $request)
+    public function store(ProductsRequest $request)
     {
-        // return $request->all();
-        $this->validate($request,[
-            'title'=>'string|required',
-            'summary'=>'string|required',
-            'description'=>'string|nullable',
-            'photo'=>'string|required',
-            'size'=>'nullable',
-            'stock'=>"required|numeric",
-            'cat_id'=>'required|exists:categories,id',
-            'brand_id'=>'nullable|exists:brands,id',
-            'child_cat_id'=>'nullable|exists:categories,id',
-            'is_featured'=>'sometimes|in:1',
-            'status'=>'required|in:active,inactive',
-            'condition'=>'required|in:default,new,hot',
-            'price'=>'required|numeric',
-            'discount'=>'nullable|numeric'
-        ]);
-
-        $data=$request->all();
-        $slug=Str::slug($request->title);
-        $count=Product::where('slug',$slug)->count();
-        if($count>0){
-            $slug=$slug.'-'.date('ymdis').'-'.rand(0,999);
-        }
-        $data['slug']=$slug;
-        $data['is_featured']=$request->input('is_featured',0);
-        $size=$request->input('size');
-        if($size){
-            $data['size']=implode(',',$size);
-        }
-        else{
-            $data['size']='';
-        }
-        // return $size;
-        // return $data;
-        $status=Product::create($data);
-        if($status){
-            request()->session()->flash('success','Product Successfully added');
-        }
-        else{
-            request()->session()->flash('error','Please try again!!');
+        $data = $request->validated();
+        $status = $this->productRepo->create($data);
+        if ($status) {
+            request()->session()->flash('success', 'Successfully added');
+        } else {
+            request()->session()->flash('error', 'Please try again!!');
         }
         return redirect()->route('product.index');
 
@@ -93,75 +78,45 @@ class ProductController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @param int $id
+     * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View|\Illuminate\Foundation\Application
      */
-    public function show($id)
+    public function show(Product $product)
     {
-        //
+        return view('backend.product.show')->with('product_detail', $product);
     }
 
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @param int $id
+     * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View|\Illuminate\Foundation\Application
      */
-    public function edit($id)
+    public function edit(Product $product)
     {
-        $brand=Brand::get();
-        $product=Product::findOrFail($id);
-        $category=Category::where('is_parent',1)->get();
-        $items=Product::where('id',$id)->get();
-        // return $items;
-        return view('backend.product.edit')->with('product',$product)
-                    ->with('brands',$brand)
-                    ->with('categories',$category)->with('items',$items);
+        $brands = $this->brandRepo->get();
+        $categories = $this->categoryRepo->getParents();
+        $currencies = $this->currencyRepo->getArray();
+        return view('backend.product.create', compact('product', 'brands', 'categories', 'currencies'));
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @param \Illuminate\Http\Request $request
+     * @param int $id
+     * @return \Illuminate\Http\RedirectResponse
      */
-    public function update(Request $request, $id)
+    public function update(ProductsRequest $request, Product $product)
     {
-        $product=Product::findOrFail($id);
-        $this->validate($request,[
-            'title'=>'string|required',
-            'summary'=>'string|required',
-            'description'=>'string|nullable',
-            'photo'=>'string|required',
-            'size'=>'nullable',
-            'stock'=>"required|numeric",
-            'cat_id'=>'required|exists:categories,id',
-            'child_cat_id'=>'nullable|exists:categories,id',
-            'is_featured'=>'sometimes|in:1',
-            'brand_id'=>'nullable|exists:brands,id',
-            'status'=>'required|in:active,inactive',
-            'condition'=>'required|in:default,new,hot',
-            'price'=>'required|numeric',
-            'discount'=>'nullable|numeric'
-        ]);
-
-        $data=$request->all();
-        $data['is_featured']=$request->input('is_featured',0);
-        $size=$request->input('size');
-        if($size){
-            $data['size']=implode(',',$size);
-        }
-        else{
-            $data['size']='';
-        }
-        // return $data;
-        $status=$product->fill($data)->save();
-        if($status){
-            request()->session()->flash('success','Product Successfully updated');
-        }
-        else{
-            request()->session()->flash('error','Please try again!!');
+        $data = $request->all();
+        $data['is_featured'] = $request->boolean('is_featured');
+//        return $data;
+        try {
+            $response = $this->productRepo->update($product,$data);
+            request()->session()->flash($response['status'], $response['msg']);
+        } catch (\Throwable) {
+            request()->session()->flash('error', 'Please try again!!');
         }
         return redirect()->route('product.index');
     }
@@ -169,19 +124,16 @@ class ProductController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @param Product $product
+     * @return \Illuminate\Http\RedirectResponse
      */
-    public function destroy($id)
+    public function destroy(Product $product)
     {
-        $product=Product::findOrFail($id);
-        $status=$product->delete();
-        
-        if($status){
-            request()->session()->flash('success','Product successfully deleted');
-        }
-        else{
-            request()->session()->flash('error','Error while deleting product');
+        $status = $product->delete();
+        if ($status) {
+            request()->session()->flash('success', 'Product successfully deleted');
+        } else {
+            request()->session()->flash('error', 'Error while deleting product');
         }
         return redirect()->route('product.index');
     }

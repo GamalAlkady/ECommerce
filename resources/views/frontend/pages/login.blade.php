@@ -1,76 +1,47 @@
 @extends('frontend.layouts.master')
 
-@section('title','E-Shop || Login Page')
+@section('title','Login')
 
 @section('main-content')
     <!-- Breadcrumbs -->
-    <div class="breadcrumbs">
-        <div class="container">
-            <div class="row">
-                <div class="col-12">
-                    <div class="bread-inner">
-                        <ul class="bread-list">
-                            <li><a href="{{route('home')}}">Home<i class="ti-arrow-right"></i></a></li>
-                            <li class="active"><a href="javascript:void(0);">Login</a></li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <x-breadcrumbs title="Login"/>
     <!-- End Breadcrumbs -->
-            
+
     <!-- Shop Login -->
     <section class="shop login section">
         <div class="container">
-            <div class="row"> 
+            <div class="row">
                 <div class="col-lg-6 offset-lg-3 col-12">
                     <div class="login-form">
-                        <h2>Login</h2>
-                        <p>Please register in order to checkout more quickly</p>
+                        <h2>{{__('Login')}}</h2>
                         <!-- Form -->
-                        <form class="form" method="post" action="{{route('login.submit')}}">
-                            @csrf
-                            <div class="row">
-                                <div class="col-12">
-                                    <div class="form-group">
-                                        <label>Your Email<span>*</span></label>
-                                        <input type="email" name="email" placeholder="" required="required" value="{{old('email')}}">
-                                        @error('email')
-                                            <span class="text-danger">{{$message}}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-                                <div class="col-12">
-                                    <div class="form-group">
-                                        <label>Your Password<span>*</span></label>
-                                        <input type="password" name="password" placeholder="" required="required" value="{{old('password')}}">
-                                        @error('password')
-                                            <span class="text-danger">{{$message}}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-                                <div class="col-12">
-                                    <div class="form-group login-btn">
-                                        <button class="btn" type="submit">Login</button>
-                                        <a href="{{route('register.form')}}" class="btn">Register</a>
-                                        OR
-                                        <a href="{{route('login.redirect','facebook')}}" class="btn btn-facebook"><i class="ti-facebook"></i></a>
-                                        <a href="{{route('login.redirect','github')}}" class="btn btn-github"><i class="ti-github"></i></a>
-                                        <a href="{{route('login.redirect','google')}}" class="btn btn-google"><i class="ti-google"></i></a>
+                        <x-form class="form" route="{{route('login.submit')}}">
+                            <x-form.input name="email" label="Email" req/>
+                            <x-form.input name="password" type="password" label="Password" req/>
 
-                                    </div>
+                            <x-slot name="actions">
+                                <div class="form-group login-btn d-flex justify-content-between">
+                                    <button class="btn" type="submit">{{__('Login')}}</button>
+                                    <a href="{{route('register.form')}}" class="btn-link">{{__('Register')}}</a>
+                                </div>
+                                <div class="form-group login-btn d-none">
+                                    <a href="{{route('login.redirect','google')}}" class="btn btn-google p-1 px-5"><i class="ti-google"></i></a>
+                                    <a href="{{route('login.redirect','facebook')}}" class="btn btn-facebook p-1 px-5"><i class="ti-facebook"></i></a>
+                                    <a href="{{route('login.redirect','github')}}" class="btn btn-github p-1 px-5"><i class="ti-github"></i></a>
+                                </div>
+                                <div class="d-flex justify-content-between">
                                     <div class="checkbox">
-                                        <label class="checkbox-inline" for="2"><input name="news" id="2" type="checkbox">Remember me</label>
+                                        <label class="checkbox-inline" for="2">{{__('Remember me')}}<input name="news" id="2" type="checkbox"></label>
                                     </div>
+
                                     @if (Route::has('password.request'))
-                                        <a class="lost-pass" href="{{ route('password.reset') }}">
-                                            Lost your password?
+                                        <a class="lost-pas btn-link" href="{{ route('password.reset') }}">
+                                            {{__('Did you forget password?')}}
                                         </a>
                                     @endif
                                 </div>
-                            </div>
-                        </form>
+                            </x-slot>
+                        </x-form>
                         <!--/ End Form -->
                     </div>
                 </div>

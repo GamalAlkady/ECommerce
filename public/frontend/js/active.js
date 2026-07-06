@@ -29,11 +29,11 @@ Version:1.0
 	19. Preloader JS
 =========================================
 [End Activation Code]
-=========================================*/ 
+=========================================*/
 
 window.onload = () => {
 	'use strict';
-  
+
 	if ('serviceWorker' in navigator) {
 	  navigator.serviceWorker
 			   .register('./sw.js');
@@ -41,11 +41,11 @@ window.onload = () => {
   }
 (function($) {
     "use strict";
-     $(document).on('ready', function() {	
-		
+     $(document).on('ready', function() {
+
 		/*====================================
 			Mobile Menu
-		======================================*/ 	
+		======================================*/
 		$('.menu').slicknav({
 			prependTo:".mobile-nav",
 			duration:300,
@@ -53,10 +53,10 @@ window.onload = () => {
 			animateOut: 'fadeOut',
 			closeOnClick:true,
 		});
-		
+
 		/*====================================
 		03. Sticky Header JS
-		======================================*/ 
+		======================================*/
 		jQuery(window).on('scroll', function() {
 			if ($(this).scrollTop() > 200) {
 				$('.header').addClass("sticky");
@@ -64,17 +64,17 @@ window.onload = () => {
 				$('.header').removeClass("sticky");
 			}
 		});
-		
+
 		/*=======================
 		  Search JS JS
-		=========================*/ 
+		=========================*/
 		$('.top-search a').on( "click", function(){
 			$('.search-top').toggleClass('active');
 		});
-		
+
 		/*=======================
 		  Slider Range JS
-		=========================*/ 
+		=========================*/
 		// $( function() {
 		// 	$( "#slider-range" ).slider({
 		// 	  range: true,
@@ -88,10 +88,10 @@ window.onload = () => {
 		// 	$( "#amount" ).val( "$" + $( "#slider-range" ).slider( "values", 0 ) +
 		// 	  " - $" + $( "#slider-range" ).slider( "values", 1 ) );
 		// } );
-		
+
 		/*=======================
 		  Home Slider JS
-		=========================*/ 
+		=========================*/
 		$('.home-slider').owlCarousel({
 			items:1,
 			autoplay:true,
@@ -123,11 +123,12 @@ window.onload = () => {
 				},
 			}
 		});
-		
+
 		/*=======================
 		  Popular Slider JS
-		=========================*/ 
+		=========================*/
 		$('.popular-slider').owlCarousel({
+            rtl:(document.body.dir==='rtl'),
 			items:1,
 			autoplay:true,
 			autoplayTimeout:5000,
@@ -158,12 +159,13 @@ window.onload = () => {
 				},
 			}
 		});
-		
+
 		/*===========================
 		  Quick View Slider JS
-		=============================*/ 
+		=============================*/
 		$('.quickview-slider-active').owlCarousel({
-			items:1,
+            rtl:false,
+            items:1,
 			autoplay:true,
 			autoplayTimeout:5000,
 			smartSpeed: 400,
@@ -174,10 +176,10 @@ window.onload = () => {
 			dots:false,
 			navText: ['<i class=" ti-arrow-left"></i>', '<i class=" ti-arrow-right"></i>'],
 		});
-		
+
 		/*===========================
 		  Home Slider 4 JS
-		=============================*/ 
+		=============================*/
 		$('.home-slider-4').owlCarousel({
 			items:1,
 			autoplay:true,
@@ -190,10 +192,10 @@ window.onload = () => {
 			dots:false,
 			navText: ['<i class=" ti-arrow-left"></i>', '<i class=" ti-arrow-right"></i>'],
 		});
-		
+
 		/*====================================
 		14. CountDown
-		======================================*/ 
+		======================================*/
 		$('[data-countdown]').each(function() {
 			var $this = $(this),
 				finalDate = $(this).data('countdown');
@@ -203,18 +205,18 @@ window.onload = () => {
 				));
 			});
 		});
-		
+
 		/*====================================
 		16. Flex Slider JS
 		======================================*/
 		(function($) {
-			'use strict';	
+			'use strict';
 				$('.flexslider-thumbnails').flexslider({
 					animation: "slide",
 					controlNav: "thumbnails",
-				});
+                });
 		})(jQuery);
-		
+
 		/*====================================
 		  Cart Plus Minus Button
 		======================================*/
@@ -236,7 +238,7 @@ window.onload = () => {
 			}
 			$button.parent().find("input").val(newVal);
 		});
-		
+
 		/*=======================
 		  Extra Scroll JS
 		=========================*/
@@ -247,10 +249,10 @@ window.onload = () => {
 				}, 900);
 			e.preventDefault();
 		});
-		
+
 		/*===============================
 		10. Checkbox JS
-		=================================*/  
+		=================================*/
 		$('input[type="checkbox"]').change(function(){
 			if($(this).is(':checked')){
 				$(this).parent("label").addClass("checked");
@@ -258,7 +260,7 @@ window.onload = () => {
 				$(this).parent("label").removeClass("checked");
 			}
 		});
-		
+
 		/*==================================
 		 12. Product page Quantity Counter
 		 ===================================*/
@@ -276,16 +278,16 @@ window.onload = () => {
 				$qty.val(currentVal - 1);
 			}
 		});
-		
+
 		/*=====================================
 		15.  Video Popup JS
-		======================================*/ 
+		======================================*/
 		$('.video-popup').magnificPopup({
 			type: 'iframe',
 			removalDelay: 300,
 			mainClass: 'mfp-fade'
 		});
-		
+
 		/*====================================
 			Scroll Up JS
 		======================================*/
@@ -294,18 +296,18 @@ window.onload = () => {
 			easingType: 'easeInOutExpo',
 			scrollSpeed: 900,
 			animation: 'fade'
-		});  
-		
+		});
+
 	});
-	
+
 	/*====================================
 	18. Nice Select JS
-	======================================*/	
+	======================================*/
 	$('select').niceSelect();
-		
+
 	/*=====================================
 	 Others JS
-	======================================*/ 	
+	======================================*/
 	// $( function() {
 	// 	$( "#slider-range" ).slider({
 	// 		range: true,
@@ -319,15 +321,15 @@ window.onload = () => {
 	// 	$( "#amount" ).val( "$" + $( "#slider-range" ).slider( "values", 0 ) +
 	// 	  " - $" + $( "#slider-range" ).slider( "values", 1 ) );
 	// } );
-	
+
 	/*=====================================
 	  Preloader JS
-	======================================*/ 	
+	======================================*/
 	//After 2s preloader is fadeOut
 	$('.preloader').delay(2000).fadeOut('slow');
 	setTimeout(function() {
 	//After 2s, the no-scroll class of the body will be removed
 	$('body').removeClass('no-scroll');
 	}, 2000); //Here you can change preloader time
-	 
+
 })(jQuery);

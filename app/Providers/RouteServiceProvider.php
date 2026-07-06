@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Category;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Route;
 
@@ -30,7 +31,11 @@ class RouteServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        //
+//        Route::model('category', Category::class);
+
+//        Route::bind('category', function (string $value) {
+//            return Category::where('id', $value)->firstOrFail();
+//        });
 
         parent::boot();
     }

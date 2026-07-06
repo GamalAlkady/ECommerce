@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use Illuminate\Support\Facades\Route;
 
 class User
 {
@@ -15,7 +16,10 @@ class User
      */
     public function handle($request, Closure $next)
     {
-        if(empty(session('user'))){
+//        dd(auth()->check());
+        if(!auth()->check()){
+//        if(empty(session('user'))){
+            $request->session()->put('previousRoute', Route::currentRouteName());
             return redirect()->route('login.form');
         }
         else{

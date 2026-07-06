@@ -2,6 +2,7 @@
 
 namespace App\Exceptions;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Throwable;
 
@@ -50,6 +51,11 @@ class Handler extends ExceptionHandler
      */
     public function render($request, Throwable $exception)
     {
+//        dd($exception->getModel());
+//        dd(class_basename($exception->getModel()));
+//        if ($exception instanceof ModelNotFoundException){
+//            return view('notfound');
+//        }
         return parent::render($request, $exception);
     }
 }

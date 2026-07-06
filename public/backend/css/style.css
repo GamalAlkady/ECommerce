@@ -1,0 +1,7 @@
+html[dir=rtl] div.dataTables_wrapper div.dataTables_filter {
+    text-align: left
+}
+
+div.dataTables_wrapper div.dataTables_filter input[type=search]{
+    margin-right: 5px;
+}

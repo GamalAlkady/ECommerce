@@ -10,7 +10,7 @@
 <!-- StyleSheet -->
 <link rel="manifest" href="/manifest.json">
 <!-- Bootstrap -->
-<link rel="stylesheet" href="{{asset('frontend/css/bootstrap.css')}}">
+<link rel="stylesheet" href="{{asset("frontend/css/bootstrap-$dir.css")}}">
 <!-- Magnific Popup -->
 <link rel="stylesheet" href="{{asset('frontend/css/magnific-popup.min.css')}}">
 <!-- Font Awesome -->
@@ -20,13 +20,12 @@
 <!-- Themify Icons -->
 <link rel="stylesheet" href="{{asset('frontend/css/themify-icons.css')}}">
 <!-- Nice Select CSS -->
-<link rel="stylesheet" href="{{asset('frontend/css/niceselect.css')}}">
+<link rel="stylesheet" href="{{asset('frontend/css/nice-select.css')}}">
 <!-- Animate CSS -->
 <link rel="stylesheet" href="{{asset('frontend/css/animate.css')}}">
 <!-- Flex Slider CSS -->
-<link rel="stylesheet" href="{{asset('frontend/css/flex-slider.min.css')}}">
-<!-- Owl Carousel -->
-<link rel="stylesheet" href="{{asset('frontend/css/owl-carousel.css')}}">
+<link rel="stylesheet" href="{{asset("frontend/css/flex-slider-$dir.css")}}">
+
 <!-- Slicknav -->
 <link rel="stylesheet" href="{{asset('frontend/css/slicknav.min.css')}}">
 <!-- Jquery Ui -->
@@ -34,9 +33,14 @@
 
 <!-- Eshop StyleSheet -->
 <link rel="stylesheet" href="{{asset('frontend/css/reset.css')}}">
-<link rel="stylesheet" href="{{asset('frontend/css/style.css')}}">
+<link rel="stylesheet" href="{{asset("frontend/css/style-$dir.css")}}">
 <link rel="stylesheet" href="{{asset('frontend/css/responsive.css')}}">
+<!-- Owl Carousel -->
+<link href="{{asset('frontend/owl-carousel/owl.carousel.css')}}" rel="stylesheet">
+<link href="{{asset('frontend/owl-carousel/owl.theme.default.css')}}" rel="stylesheet">
+{{--<link rel="stylesheet" href="{{asset('frontend/css/owl-carousel.css')}}">--}}
 <script type='text/javascript' src='https://platform-api.sharethis.com/js/sharethis.js#property=5f2e5abf393162001291e431&product=inline-share-buttons' async='async'></script>
+{{--<script type="text/javascript" src="https://platform-api.sharethis.com/js/sharethis.js#property=6585d110f86fa70012ce425d&product=sticky-share-buttons&source=platform" async="async"></script>--}}
 <style>
     /* Multilevel dropdown */
     .dropdown-submenu {

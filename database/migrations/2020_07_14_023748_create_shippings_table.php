@@ -18,6 +18,7 @@ class CreateShippingsTable extends Migration
             $table->string('type');
             $table->decimal('price');
             $table->enum('status',['active','inactive'])->default('active');
+            $table->foreignIdFor(\App\Models\Currency::class)->nullable();
             $table->timestamps();
         });
     }
