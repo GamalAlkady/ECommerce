@@ -81,3 +81,7 @@ This project demonstrates solid engineering fundamentals: interface-driven desig
 ## License
 
 MIT License.
+
+## Repository Summary
+
+E-SHOP: multi-role Laravel 10/PHP/MySQL e-commerce platform with Repository Pattern, PayPal/COD checkout, Pusher real-time chat and admin dashboard.
